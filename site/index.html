@@ -443,6 +443,7 @@ async function run(q,feature){
     wantTab=tab;location.hash='bbl-'+bbl+(tab==='vio'?'-violations':tab==='laws'?'-laws':'');remember(bbl,label);
     out.innerHTML=shell();
     drawHero();baseFlags();setTab(tab);vBadge();
+    await Promise.race([altInfo().catch(()=>{}),new Promise(r=>setTimeout(r,4500))]);if(my!==token)return;
     const tasks=[['usales',usales],['acris',acris],['tax',tax],['hpd',hpd],['dob',dob],['vCmp',complaints],['vFdny',oathAll],['comps',comps],['air',air],['flags',edes],['flags',conh],['laws',laws]];
     const also={hpd:['vHpd'],dob:['vEcb','vDob'],vFdny:['vOth']};
     tasks.forEach(([id,fn])=>fn(my).catch(e=>{if(my!==token)return;if(id==='flags')return;for(const k of[id,...(also[id]||[])])if($(k))$(k).innerHTML=`<p class="err">${esc(e.message)}</p>`}));
@@ -547,7 +548,7 @@ ${S.isCondo||/^(C6|C8|D0|D4)/.test(pl.bldgclass||'')?`<section class="band"><div
 </div>
 <div class="pane" id="pane-vio" hidden>
 <section class="band pbreak" style="padding-top:0"><div class="wrap"><h2>Violations and complaints</h2><div id="vSum" class="stats"></div>
-  <p class="sub" style="max-width:760px">Everything open against this building at DOB, FDNY, HPD and OATH, plus complaints. Each violation has a How to cure button with the steps, the official forms and your expeditor.</p></div></section>
+  <p class="sub" style="max-width:760px">Everything open against this building at DOB, FDNY, HPD and OATH, plus complaints. Each violation has a How to cure button with the steps, the official forms and your expeditor.</p><p class="sub" id="altNote" style="max-width:760px"></p></div></section>
 <section class="band"><div class="wrap"><h2>DOB summonses (OATH / ECB)</h2><div id="vEcb" class="load">${bin?'Loading summonses…':'No BIN found, so DOB records can’t be matched. Use the DOB BIS link under Additional resources.'}</div></div></section>
 <section class="band"><div class="wrap"><h2>DOB violations</h2><div id="vDob" class="load">${bin?'Loading DOB violations…':'No BIN found, so DOB records can’t be matched.'}</div></div></section>
 <section class="band"><div class="wrap"><h2>FDNY summonses and violation orders</h2><div id="vFdny" class="load">Loading FDNY records…</div></div></section>
@@ -558,7 +559,7 @@ ${S.isCondo||/^(C6|C8|D0|D4)/.test(pl.bldgclass||'')?`<section class="band"><div
 <div class="pane" id="pane-laws" hidden>
 <section class="band pbreak" style="padding-top:0"><div class="wrap"><h2>Local laws</h2><div id="laws" class="load">Working out which local laws apply…</div></div></section>
 </div>
-<section class="band noprint"><div class="wrap"><h2>Additional resources</h2><p class="sub">City and third-party records for this lot, opened in a new tab.</p><div class="links">${links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div></div></section>
+<section class="band noprint"><div class="wrap"><h2>Additional resources</h2><p class="sub">City and third-party records for this lot, opened in a new tab.</p><div class="links">${links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div><div class="links" id="altLinks" style="margin-top:8px"></div></div></section>
 <div class="band"><div class="wrap"><div class="tblock foot">
   <div><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><line x1="0" y1="16" x2="32" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="0" x2="16" y2="32" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16V6A10 10 0 0 0 6 16Z" fill="currentColor"/><path d="M16 16V26A10 10 0 0 0 26 16Z" fill="currentColor"/></svg><div><div class="wm">Datum</div><div class="k">Development diligence, NYC</div></div></div>
   <div><div class="k">Site</div><div class="v">${esc(label)}</div></div>
@@ -1153,6 +1154,34 @@ document.addEventListener('change',async e=>{if(e.target.id!=='rvFile'||!e.targe
     const res=reviewPacket(v,{text:r.pages.join(' '),pages:r.pages,photos:photoPages,photoMeta:null,size:r.size,docs:[],done:''});
     revDlg(i,revDraw(i,res,`${f.name} · ${r.pages.length} pages`))}catch(err){out.innerHTML=`<p class="err">${esc(err.message||'That file couldn’t be read as a PDF.')}</p>`}});
 
+// ===== Alternate addresses and BINs on the lot =====
+const ST_ABBR={ST:'STREET',AVE:'AVENUE',AV:'AVENUE',BLVD:'BOULEVARD',PL:'PLACE',RD:'ROAD',DR:'DRIVE',CT:'COURT',LN:'LANE',PKWY:'PARKWAY',TER:'TERRACE',TERR:'TERRACE',HWY:'HIGHWAY',SQ:'SQUARE',TPKE:'TURNPIKE',EXPY:'EXPRESSWAY',PLZ:'PLAZA'},DIR_ABBR={E:'EAST',W:'WEST',N:'NORTH',S:'SOUTH'};
+function normStreet(s){const t=String(s||'').toUpperCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  return t.map((w,i)=>i===t.length-1&&t.length>1&&ST_ABBR[w]?ST_ABBR[w]:i===0&&t.length>2&&DIR_ABBR[w]?DIR_ABBR[w]:w.replace(/^(\d+)(ST|ND|RD|TH)$/,'$1')).join(' ')}
+const normHouse=h=>String(h||'').toUpperCase().replace(/\s+/g,'');
+const okBin=b=>/^[1-5]\d{6}$/.test(String(b||''))&&!/000000$/.test(String(b));
+const sodaB=(id,f,params)=>{const bs=S.bins&&S.bins.length?S.bins:[S.bin];return bs.length===1?soda(id,{...params,[f]:bs[0]}):Promise.all(bs.map(b=>soda(id,{...params,[f]:b}))).then(a=>a.flat())};
+async function altInfo(){const{p,bbl,base,pl}=S,blk=String(p.block).padStart(5,'0'),lots=[...new Set([p.lot,base])],q=f=>f.catch(()=>[]);
+  const baseBbl=`${p.b}${blk}${String(base).padStart(4,'0')}`;
+  const [fp,dv,dj]=await Promise.all([
+    q(Promise.all([...new Set([bbl,baseBbl])].flatMap(b=>[soda('5zhs-2jue',{mappluto_bbl:b,$select:'bin',$limit:60}),soda('5zhs-2jue',{base_bbl:b,$select:'bin',$limit:60})])).then(a=>a.flat())),
+    q(Promise.all(lots.map(l=>soda('3h2n-5cm9',{boro:p.b,block:blk,lot:String(l).padStart(5,'0'),$select:'bin,house_number,street,count(*) as n',$group:'bin,house_number,street',$limit:300}))).then(a=>a.flat())),
+    q(Promise.all(lots.map(l=>soda('ic3t-wcy2',{borough:BORO[p.b].toUpperCase(),block:blk,lot:String(l).padStart(5,'0'),$select:'bin__,house__,street_name,count(*) as n',$group:'bin__,house__,street_name',$limit:300}))).then(a=>a.flat()))]);
+  const bins=[];const addB=b=>{b=String(b||'').trim();if(okBin(b)&&!bins.includes(b))bins.push(b)};
+  addB(S.bin);fp.forEach(r=>addB(r.bin));dv.forEach(r=>addB(r.bin));dj.forEach(r=>addB(r.bin__));
+  const A={},addA=(h,s,n,b,job)=>{h=normHouse(h);s=normStreet(s);if(!h||!s||!/\d/.test(h))return;const k=h+'|'+s;(A[k]=A[k]||{house:h,street:s,n:0,job:false,bins:new Set()});A[k].n+=+n||1;if(job)A[k].job=true;if(okBin(b))A[k].bins.add(String(b))};
+  dv.forEach(r=>addA(r.house_number,r.street,r.n,r.bin));dj.forEach(r=>addA(r.house__,r.street_name,r.n,r.bin__,true));
+  const m=String(pl.address||'').trim().match(/^(\S+)\s+(.+)$/),main=m?normHouse(m[1])+'|'+normStreet(m[2]):'';
+  const ask=String(S.label||'').replace(/,[^,]*$/,'').trim().match(/^(\S+)\s+(.+)$/),asked=ask?normHouse(ask[1])+'|'+normStreet(ask[2]):'';
+  if(m&&!A[main])A[main]={house:normHouse(m[1]),street:normStreet(m[2]),n:0,job:true,bins:new Set()};
+  const all=Object.entries(A).map(([k,a])=>({...a,k,main:k===main||k===asked,use:k===main||a.job||a.n>=2,core:a.street.split(' ').slice(0,-1).join(' ')||a.street})).sort((x,y)=>(y.main-x.main)||(y.n-x.n));
+  S.bins=bins.slice(0,8);S.addrs=all.slice(0,12);if(!S.bin&&S.bins[0])S.bin=S.bins[0];drawAlt()}
+function drawAlt(){const{p}=S,alt=(S.addrs||[]).filter(a=>!a.main),bins=S.bins||[],ad=a=>`${a.house} ${titleCase(a.street)}`;
+  if(alt.length||bins.length>1)addFlag('aka','blue','Other addresses on this lot',[alt.length?alt.map(a=>esc(ad(a))+(a.n<2&&!a.job?' (1 record)':'')).join(', '):'',bins.length>1?`${bins.length} BINs: ${bins.map(esc).join(', ')}`:''].filter(Boolean).join(' · '));
+  const n=$('altNote');if(n)n.innerHTML=alt.length||bins.length>1?`Also searched under ${[alt.filter(a=>a.use).length?'the lot’s other addresses ('+alt.filter(a=>a.use).map(a=>esc(ad(a))).join(', ')+')':'',bins.length>1?`all ${bins.length} BINs on the lot`:''].filter(Boolean).join(' and ')}. Records found only that way are tagged.`:'';
+  const L=$('altLinks');if(L){const bis=[...bins.slice(1).map(b=>[`DOB BIS · BIN ${b}`,`https://a810-bisweb.nyc.gov/bisweb/PropertyProfileOverviewServlet?bin=${b}`]),...alt.filter(a=>a.use).slice(0,5).map(a=>[`DOB BIS · ${ad(a)}`,`https://a810-bisweb.nyc.gov/bisweb/PropertyProfileOverviewServlet?boro=${p.b}&houseno=${encodeURIComponent(a.house)}&street=${encodeURIComponent(a.street)}`])];
+    L.innerHTML=bis.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}}
+
 // ===== Local laws =====
 const LL97LIM={'Multifamily Housing':[.00675,.00334664],'Office':[.00758,.002690852],'Hotel':[.00987,.003850668],'Retail Store':[.00758,.00210449],'Non-Refrigerated Warehouse':[.00426,.000883187],'Self-Storage Facility':[.00426,.00061183],'Medical Office':[.01074,.002912778],'Supermarket/Grocery Store':[.02381,.00675519],'Residence Hall/Dormitory':[.00758,.002464089],'Senior Care Community':[.01138,.004410123],'Senior Living Community':[.01138,.004410123],'K-12 School':[.00675,.002230588],'Distribution Center':[.00574,.0009916],'Manufacturing/Industrial Plant':[.00758,.00141703],'Financial Office':[.00846,.003697004],'Strip Mall':[.01181,.001361842],'Worship Facility':[.00574,.001230602]};
 function ll97Est(r){const g=num(r.property_gfa_calculated)||num(r.property_gfa_self_reported),lim=LL97LIM[r.primary_property_type];if(!g||!lim)return null;
@@ -1170,12 +1199,12 @@ async function laws(my){
   if(!$('laws'))return;const{p,bin,bbl}=S,q=f=>f.catch(()=>null);
   const dash=`${p.b}-${String(p.block).padStart(5,'0')}-${String(p.lot).padStart(4,'0')}`;
   const [fisp,ll84,park,viol]=await Promise.all([
-    bin?q(soda('xubg-57si',{bin,$limit:200})):[],
+    bin?q(sodaB('xubg-57si','bin',{$limit:200})):[],
     q((async()=>{let r=await soda('5zyy-y8am',{nyc_borough_block_and_lot:bbl,$limit:16});
       if(!r.length)r=await soda('5zyy-y8am',{$where:`nyc_borough_block_and_lot like '%${bbl}%' OR nyc_borough_block_and_lot like '%${dash}%'`,$select:'report_year,property_name,primary_property_type,property_gfa_calculated,property_gfa_self_reported,energy_star_score,site_eui_kbtu_ft,electricity_use_grid_purchase,natural_gas_use_kbtu,district_steam_use_kbtu,fuel_oil_2_use_kbtu,fuel_oil_4_use_kbtu',$limit:16});
       return r.sort((x,y)=>(+y.report_year||0)-(+x.report_year||0))})()),
-    bin?q(soda('9ycp-w8r6',{bin,$limit:20})):[],
-    bin?q(soda('3h2n-5cm9',{bin,$where:"(violation_type_code like 'LL%' OR violation_type_code in('BENCH','EARCX','FISP','FISPNRF','RWNRF') OR upper(violation_type) like '%LOCAL LAW%' OR upper(violation_type) like '%BENCHMARK%' OR upper(violation_type) like '%FACADE%')",$order:'issue_date DESC',$limit:1000})):[]]);
+    bin?q(sodaB('9ycp-w8r6','bin',{$limit:20})):[],
+    bin?q(sodaB('3h2n-5cm9','bin',{$where:"(violation_type_code like 'LL%' OR violation_type_code in('BENCH','EARCX','FISP','FISPNRF','RWNRF') OR upper(violation_type) like '%LOCAL LAW%' OR upper(violation_type) like '%BENCHMARK%' OR upper(violation_type) like '%FACADE%')",$order:'issue_date DESC',$limit:1000}).then(a=>a.sort((x,y)=>String(y.issue_date||'').localeCompare(String(x.issue_date||''))))):[]]);
   if(my!==token)return;S.laws={fisp,ll84,park,viol};drawLaws()}
 function drawLaws(){
   const el=$('laws'),L=S.laws;if(!el||!L)return;const{pl,p,bin}=S,t=TD(),Y=t.getFullYear();
@@ -1290,10 +1319,12 @@ function mergeV(){const B=S.base,O=S.oath,key=t=>String(t||'').trim().toUpperCas
   if(O){const op=S.vio.oath.filter(o=>o.open);S.cnt.fdny=op.filter(o=>o.ag==='FDNY').length;S.cnt.oth=op.filter(o=>o.ag==='OTHER').length;S.cnt.balO=op.reduce((s,o)=>s+o.bal,0)}
   vBadge();drawDobV(S.vio.dob,ecb);drawOath()}
 async function oathAll(my){const{p,base,bin}=S,lots=[...new Set([p.lot,base])],bn=['','MANHA','BRONX','BROOK','QUEEN','STATE'][p.b];
-  const [rows,old]=await Promise.all([
+  const [rows0,old,byAddr]=await Promise.all([
     Promise.all(lots.map(l=>soda('jz4z-kudi',{violation_location_block_no:String(p.block).padStart(5,'0'),violation_location_lot_no:String(l).padStart(4,'0'),$order:'violation_date DESC',$limit:3000}))).then(a=>a.flat()),
-    bin?soda('bi53-yph3',{bin,$limit:500}).catch(()=>[]):Promise.resolve([])]);
-  if(my!==token)return;const seen=new Set();
+    bin?sodaB('bi53-yph3','bin',{$limit:500}).catch(()=>[]):Promise.resolve([]),
+    Promise.all((S.addrs||[]).filter(a=>a.use).slice(0,5).map(a=>soda('jz4z-kudi',{violation_location_house:a.house,$where:`upper(violation_location_street_name) like '${a.core.replace(/'/g,"''")}%'`,$order:'violation_date DESC',$limit:400}).then(rs=>rs.filter(c=>normStreet(c.violation_location_street_name)===a.street).map(c=>({...c,_addr:`${a.house} ${titleCase(a.street)}`}))).catch(()=>[]))).then(a=>a.flat())]);
+  if(my!==token)return;const seen=new Set(),got=new Set(rows0.map(c=>c.ticket_number));
+  const rows=[...rows0,...byAddr.filter(c=>!got.has(c.ticket_number)).map(c=>({...c,_alt:c._addr}))];
   S.oath=rows.filter(c=>String(c.violation_location_borough||'').toUpperCase().startsWith(bn)&&!seen.has(c.ticket_number)&&seen.add(c.ticket_number)).map(c=>{const A=String(c.issuing_agency||'').toUpperCase(),ag=/FIRE/.test(A)?'FDNY':/BUILDINGS/.test(A)?'DOB':'OTHER',bal=num(c.balance_due);
     const ch=[1,2,3,4,5,6,7,8,9,10].map(i=>c[`charge_${i}_code_description`]).filter(Boolean),desc=ch.join('; ')||c.violation_details||'';
     return{ag,agency:c.issuing_agency||'',c,k:dkey(c.violation_date),bal,open:bal>0||/due/i.test(c.compliance_status||''),desc,description:desc}});
@@ -1301,7 +1332,7 @@ async function oathAll(my){const{p,base,bin}=S,lots=[...new Set([p.lot,base])],b
   mergeV()}
 function drawOath(){const f=$('vFdny'),o=$('vOth');if(!S.oath||!f||!o)return;const only=$('oathOpen')?.checked;
   const cut=String(new Date().getFullYear()-3)+'0101',all=S.vio.oath.map((x,i)=>({x,i}));
-  const tbl=(rs,agCol)=>`<div class="scroll"><table class="stack"><thead><tr><th>Issued</th><th>Summons</th>${agCol?'<th>Agency</th>':''}<th>Status</th><th>Charges</th><th>Hearing</th><th class="r">Balance</th><th>Cure</th></tr></thead><tbody>${rs.map(({x,i})=>`<tr><td style="white-space:nowrap">${d(x.k)}</td><td>${esc(x.c.ticket_number||'')}</td>${agCol?`<td>${esc(titleCase(x.agency))}</td>`:''}<td><span class="tag ${x.open?'st-red':'st-grey'}">${esc(x.c.compliance_status||(x.open?'Open':'Closed'))}</span></td><td>${esc(titleCase(x.desc))}</td><td style="white-space:nowrap">${x.c.hearing_date?d(x.c.hearing_date):''}${x.c.hearing_status?`<br><span class="sub">${esc(titleCase(x.c.hearing_status))}</span>`:''}</td><td class="r">${x.bal?money(x.bal):'$0'}</td><td><button class="cure" data-cure="oath:${i}">How to cure ›</button></td></tr>`).join('')}</tbody></table></div>`;
+  const tbl=(rs,agCol)=>`<div class="scroll"><table class="stack"><thead><tr><th>Issued</th><th>Summons</th>${agCol?'<th>Agency</th>':''}<th>Status</th><th>Charges</th><th>Hearing</th><th class="r">Balance</th><th>Cure</th></tr></thead><tbody>${rs.map(({x,i})=>`<tr><td style="white-space:nowrap">${d(x.k)}</td><td>${esc(x.c.ticket_number||'')}${x.c._alt?`<br><span class="tag st-blue" title="Not matched to this tax lot on the ticket; found under this address">Found at ${esc(x.c._alt)}</span>`:''}</td>${agCol?`<td>${esc(titleCase(x.agency))}</td>`:''}<td><span class="tag ${x.open?'st-red':'st-grey'}">${esc(x.c.compliance_status||(x.open?'Open':'Closed'))}</span></td><td>${esc(titleCase(x.desc))}</td><td style="white-space:nowrap">${x.c.hearing_date?d(x.c.hearing_date):''}${x.c.hearing_status?`<br><span class="sub">${esc(titleCase(x.c.hearing_status))}</span>`:''}</td><td class="r">${x.bal?money(x.bal):'$0'}</td><td><button class="cure" data-cure="oath:${i}">How to cure ›</button></td></tr>`).join('')}</tbody></table></div>`;
   const part=(ag,none)=>{const mine=all.filter(r=>r.x.ag===ag),op=mine.filter(r=>r.x.open),rs=mine.filter(r=>only?r.x.open:(r.x.open||r.x.k>=cut));
     return`<div class="sub" style="font-size:13px;margin-bottom:6px">${fmt(op.length)} open · ${fmt(mine.length)} on record${op.length?` · ${money(op.reduce((s,r)=>s+r.x.bal,0))} due`:''}</div>`+(rs.length?tbl(rs,ag==='OTHER'):`<p>${none}</p>`)};
   const tog=`<div class="tools noprint"><label><input type="checkbox" id="oathOpen"${only?' checked':''}> Open only</label><span class="sub" style="font-size:13px">Otherwise: open summonses plus anything from the last three years.</span></div>`;
@@ -1332,7 +1363,7 @@ async function complaints(my){
   const since=new Date();since.setFullYear(since.getFullYear()-2);const sinceS=ymd(since)+'T00:00:00';
   const each=fn=>Promise.all(bbls.map(fn)).then(a=>a.flat());
   const [dc,hc,o3]=await Promise.all([
-    bin?soda('eabe-havv',{bin,$limit:2000}).catch(()=>null):Promise.resolve([]),
+    bin?sodaB('eabe-havv','bin',{$limit:2000}).catch(()=>null):Promise.resolve([]),
     each(b=>soda('ygpa-z7cr',{bbl:b,$order:'received_date DESC',$limit:300})).catch(()=>null),
     each(b=>soda('erm2-nwe9',{bbl:b,$select:'unique_key,created_date,closed_date,agency,complaint_type,descriptor,status,resolution_description',$where:`created_date>='${sinceS}' AND agency not in('HPD','DOB')`,$order:'created_date DESC',$limit:200})).catch(()=>null)]);
   if(my!==token)return;
@@ -1417,11 +1448,11 @@ async function hpd(my){
 async function dob(my){
   if(!S.bin)return;const bin=S.bin;
   const [bis,now,viol,ecb,safe]=await Promise.all([
-    soda('ic3t-wcy2',{bin__:bin,$limit:500}),
-    soda('w9ak-ipjd',{bin,$order:'filing_date DESC',$limit:200}),
-    soda('3h2n-5cm9',{bin,$where:"upper(violation_category) like '%ACTIVE%'",$limit:5000}),
-    soda('6bgk-3dad',{bin,ecb_violation_status:'ACTIVE',$order:'issue_date DESC',$limit:5000}),
-    soda('855j-jady',{bin,$where:"upper(violation_status)='ACTIVE'",$limit:5000}).catch(()=>[])]);
+    sodaB('ic3t-wcy2','bin__',{$limit:500}),
+    sodaB('w9ak-ipjd','bin',{$order:'filing_date DESC',$limit:200}),
+    sodaB('3h2n-5cm9','bin',{$where:"upper(violation_category) like '%ACTIVE%'",$limit:5000}),
+    sodaB('6bgk-3dad','bin',{ecb_violation_status:'ACTIVE',$order:'issue_date DESC',$limit:5000}),
+    sodaB('855j-jady','bin',{$where:"upper(violation_status)='ACTIVE'",$limit:5000}).catch(()=>[])]);
   if(my!==token)return;
   const jobs=[...bis.filter(j=>j.doc__==='01'||!j.doc__).map(j=>({src:'BIS',no:j.job__,type:j.job_type,status:j.job_status_descrp||j.job_status,date:j.pre__filing_date,desc:j.job_description,cost:num(j.initial_cost),units:j.proposed_dwelling_units,fl:j.proposed_no_of_stories})),
     ...now.map(j=>({src:'DOB NOW',no:j.job_filing_number,type:j.job_type,status:j.filing_status,date:j.filing_date,desc:j.job_description,cost:num(j.initial_cost),units:j.proposed_dwelling_units,fl:''}))]

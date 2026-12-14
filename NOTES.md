@@ -30,6 +30,7 @@ A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScr
 ## Page structure
 - Routes are hash-based: `#bbl-XXXXXXXXXX`, `-violations`, `-laws`, `#my`, `#imd`, `#terms`, `#privacy`
 - Building page tabs: Overview, Violations and complaints, Local laws
+- Alternate addresses: on load, `altInfo()` collects every BIN on the lot (building footprints `5zhs-2jue`, plus BINs in DOB violations and jobs for the block and lot) and every address DOB has used for it. DOB queries run once per BIN; OATH summonses are also searched by each address and tagged when the ticket's lot doesn't match.
 - Violation cure flow (DOB summonses), five numbered steps: Cure steps, Filing answers, Proof packet, Expeditor review, File in DOB NOW
 - Expeditor review is rule-based (keyword and date checks on the packet text). An AI review is planned and needs a server function holding an API key.
 - Browser storage keys: `datum-my`, `datum-my-owner`, `datum-expeditor`, `datum-aeu`, `datum-pkt`, `datum-use`, `datum-imd-fc`, `nsr-recent`
