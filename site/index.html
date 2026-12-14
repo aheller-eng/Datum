@@ -1170,7 +1170,9 @@ async function laws(my){
   const dash=`${p.b}-${String(p.block).padStart(5,'0')}-${String(p.lot).padStart(4,'0')}`;
   const [fisp,ll84,park,viol]=await Promise.all([
     bin?q(soda('xubg-57si',{bin,$limit:200})):[],
-    q(soda('5zyy-y8am',{$where:`nyc_borough_block_and_lot like '%${bbl}%' OR nyc_borough_block_and_lot like '%${dash}%'`+(bin?` OR nyc_building_identification like '%${bin}%'`:''),$order:'report_year DESC',$limit:16})),
+    q((async()=>{let r=await soda('5zyy-y8am',{nyc_borough_block_and_lot:bbl,$limit:16});
+      if(!r.length)r=await soda('5zyy-y8am',{$where:`nyc_borough_block_and_lot like '%${bbl}%' OR nyc_borough_block_and_lot like '%${dash}%'`,$select:'report_year,property_name,primary_property_type,property_gfa_calculated,property_gfa_self_reported,energy_star_score,site_eui_kbtu_ft,electricity_use_grid_purchase,natural_gas_use_kbtu,district_steam_use_kbtu,fuel_oil_2_use_kbtu,fuel_oil_4_use_kbtu',$limit:16});
+      return r.sort((x,y)=>(+y.report_year||0)-(+x.report_year||0))})()),
     bin?q(soda('9ycp-w8r6',{bin,$limit:20})):[],
     bin?q(soda('3h2n-5cm9',{bin,$where:"(violation_type_code like 'LL%' OR violation_type_code in('BENCH','EARCX','FISP','FISPNRF','RWNRF') OR upper(violation_type) like '%LOCAL LAW%' OR upper(violation_type) like '%BENCHMARK%' OR upper(violation_type) like '%FACADE%')",$order:'issue_date DESC',$limit:1000})):[]]);
   if(my!==token)return;S.laws={fisp,ll84,park,viol};drawLaws()}
