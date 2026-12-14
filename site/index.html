@@ -420,9 +420,9 @@ async function run(q,feature){
   const my=++token;const out=$('out'),tab=runTab;runTab='over';
   out.innerHTML='<div class="band"><div class="wrap load">Looking up…</div></div>';
   try{
-    let p=parseBBL(q),bin='',label='',hood='',f=feature;
+    let p=parseBBL(q),bin='',label='',hood='',f=feature,asked='';
     if(!p){
-      const fs=await geo('search',q);f=fs[0];
+      const fs=await geo('search',q);f=fs[0];asked=f?.properties?.name||'';
       if(!f)throw new Error('No NYC address matched. Try adding the borough.');
       const bbl=f.properties.addendum?.pad?.bbl;if(!bbl)throw new Error('That match has no tax lot. Try a street address.');
       p=parseBBL(bbl);
@@ -433,11 +433,12 @@ async function run(q,feature){
     if(!pl)throw new Error('BBL '+bbl+' is not in MapPLUTO. It may be a condo unit lot; try the building address.');
     if(!f){try{f=(await geo('search',pl.address+', '+BORO[p.b]))[0]}catch(e){}}
     if(f){bin=f.properties.addendum?.pad?.bin||'';hood=f.properties.neighbourhood||''}
-    label=titleCase(pl.address)+', '+BORO[p.b];
+    const lotAddr=titleCase(pl.address),same=a=>a.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(\d)(ST|ND|RD|TH)/g,'$1')===lotAddr.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(\d)(ST|ND|RD|TH)/g,'$1');
+    label=(asked&&/^\d/.test(asked)?titleCase(asked):lotAddr)+', '+BORO[p.b];const alt=asked&&/^\d/.test(asked)&&!same(asked)?lotAddr:'';
     const appLot=pl.appbbl?+String(pl.appbbl).split('.')[0].slice(-4):0;
     const isCondo=p.lot>=7501;
     const base=isCondo&&appLot?appLot:p.lot;
-    S={p,bbl,bin,pl,label,hood,base,isCondo,vio:{hpd:[],dob:[],ecb:[],oath:[]},cnt:{}};CMP=null;
+    S={p,bbl,bin,pl,label,alt,hood,base,isCondo,vio:{hpd:[],dob:[],ecb:[],oath:[]},cnt:{}};CMP=null;
     if(!bin)S.cnt.dob=S.cnt.ecb=S.cnt.bal=0;
     wantTab=tab;location.hash='bbl-'+bbl+(tab==='vio'?'-violations':tab==='laws'?'-laws':'');remember(bbl,label);
     out.innerHTML=shell();
@@ -481,7 +482,7 @@ function shell(){
   <div><div class="k">Pulled</div><div class="v">${new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}</div></div>
 </div>
   <h1>${esc(label)}</h1>
-  <div class="sub">BBL ${p.b}-${p.block}-${p.lot}${bin?` · BIN ${esc(bin)}`:''}${hood?` · ${esc(hood)}`:''} · CB ${esc(pl.cd)} · Zip ${esc(pl.zipcode)}${isCondo?` · Condo billing lot (base lot ${base})`:''}</div>
+  <div class="sub">BBL ${p.b}-${p.block}-${p.lot}${bin?` · BIN ${esc(bin)}`:''}${hood?` · ${esc(hood)}`:''} · CB ${esc(pl.cd)} · Zip ${esc(pl.zipcode)}${isCondo?` · Condo billing lot (base lot ${base})`:''}${S.alt?` · City’s address for this lot: ${esc(S.alt)}`:''}</div>
   <div class="links">
     <button class="ghost" id="myToggle" style="min-height:32px;padding:0 12px">${isMine(bbl)?'✓ In My buildings':'＋ My buildings'}</button>
     <button class="ghost" id="copy" style="min-height:32px;padding:0 12px">Copy summary</button>
@@ -1197,8 +1198,8 @@ function drawLaws(){
     const sub=[4,5,6,9].includes(dg)?'A':[0,7,8].includes(dg)?'B':'C',s0={A:2025,B:2026,C:2027}[sub];
     const srt=[...F].sort((a,b)=>(+b.cycle||0)-(+a.cycle||0)||String(b.submitted_on||'').localeCompare(String(a.submitted_on||'')));
     const open10=t<=DT(s0+2,2,21),tag=(s,cy)=>{const u=(s||'').toUpperCase(),wait=/NO REPORT/.test(u)&&+cy>=10&&open10;return`<span class="tag ${/UNSAFE/.test(u)?'st-red':/SWARMP/.test(u)?'st-amber':/^SAFE/.test(u)?'st-green':/NO REPORT/.test(u)&&!wait?'st-red':'st-grey'}">${wait?'Not filed yet':esc(s||'—')}</span>`};
-    const pen=r=>{const n=num(r.late_filing_amt)+num(r.failure_to_file_amt)+num(r.failure_to_correct_amt);return n?money(n):''};
-    const hist=L.fisp===null?'<div class="sub" style="font-size:13px">Facade filings didn’t load.</div>':srt.length?`<table class="stack"><thead><tr><th>Cycle</th><th>Condition</th><th>Filing</th><th>Submitted</th><th class="r">Penalties assessed</th></tr></thead><tbody>${srt.slice(0,12).map(r=>`<tr><td>${esc(r.cycle||'')}${((r.tr6_no||'').match(/-\d+([ABC])-/)||[])[1]||''}</td><td>${tag(r.current_status,r.cycle)}</td><td>${esc(r.filing_status||r.filing_type||'')}</td><td style="white-space:nowrap">${r.submitted_on?fD(pd(r.submitted_on)):'—'}</td><td class="r">${pen(r)}</td></tr>`).join('')}</tbody></table>`:(bin?'<div class="sub" style="font-size:13px">No facade filings on record for this building.</div>':'');
+    const penN=r=>num(r.late_filing_amt)+num(r.failure_to_file_amt)+num(r.failure_to_correct_amt),pen=r=>penN(r)?money(penN(r)):'',onePen=srt.length>1&&srt.every(r=>penN(r)===penN(srt[0]));
+    const hist=L.fisp===null?'<div class="sub" style="font-size:13px">Facade filings didn’t load.</div>':srt.length?`<table class="stack"><thead><tr><th>Cycle</th><th>Condition</th><th>Filing</th><th>Submitted</th>${onePen?'':'<th class="r">Penalties assessed</th>'}</tr></thead><tbody>${srt.slice(0,12).map(r=>`<tr><td>${esc(r.cycle||'')}${((r.tr6_no||'').match(/-\d+([ABC])-/)||[])[1]||''}</td><td>${tag(r.current_status,r.cycle)}</td><td>${esc(r.filing_status||r.filing_type||'')}</td><td style="white-space:nowrap">${r.submitted_on?fD(pd(r.submitted_on)):'—'}</td>${onePen?'':`<td class="r">${pen(r)}</td>`}</tr>`).join('')}</tbody></table>${onePen&&penN(srt[0])?`<div class="sub" style="font-size:13px">Facade penalties assessed on this building, per DOB: ${money(penN(srt[0]))}.</div>`:''}`:(bin?'<div class="sub" style="font-size:13px">No facade filings on record for this building.</div>':'');
     add('LL11/98','Facade inspection (FISP)',st,st[0]==='yes'?`Cycle 10${sub} (block ends in ${dg}): file between Feb 21, ${s0} and Feb 21, ${s0+2}. Every 5 years.`:'',hist+vBox(/LL1198|LL1080|FISP|FACADE|11\/98|10\/80/),'fisp')}
   // Parapet
   add('LL126/21','Parapet annual observation',oneTwo||!fl?['no',oneTwo?'Detached one- and two-family homes are exempt.':'No building on record.']:['check','Applies if any parapet fronts a street or public way, at any height.'],oneTwo||!fl?'':'Every year by Dec 31. The report stays on file with the owner; nothing is filed with DOB.','<div class="sub" style="font-size:13px">No public record. Ask the owner for the last three reports.</div>','parapet');
@@ -1284,7 +1285,7 @@ function mergeV(){const B=S.base,O=S.oath,key=t=>String(t||'').trim().toUpperCas
     for(const o of O)if(o.ag==='DOB'&&o.open&&!have.has(key(o.c.ticket_number)))ecb.push({ecb_violation_number:key(o.c.ticket_number),issue_date:o.c.violation_date,violation_type:'',severity:'',respondent_name:o.c.respondent_last_name,hearing_date:o.c.hearing_date,hearing_status:o.c.hearing_status,balance_due:o.c.balance_due,violation_description:o.desc,section_law_description1:o.c.charge_1_code_description||'',src:'OATH',comp:o.c.compliance_status||''})}
   ecb.sort((a,b)=>dkey(b.issue_date).localeCompare(dkey(a.issue_date)));
   S.vio.ecb=ecb;if(B)S.vio.dob=B.viol;S.vio.oath=O?O.filter(o=>o.ag!=='DOB'):[];
-  if(B||O){S.cnt.ecb=ecb.length;S.cnt.bal=ecb.reduce((s,v)=>s+num(v.balance_due),0)}
+  if(B||O){S.cnt.ecb=ecb.length;S.cnt.bal=ecb.reduce((s,v)=>s+Math.max(0,num(v.balance_due)),0)}
   if(B)S.cnt.dob=B.viol.length;
   if(O){const op=S.vio.oath.filter(o=>o.open);S.cnt.fdny=op.filter(o=>o.ag==='FDNY').length;S.cnt.oth=op.filter(o=>o.ag==='OTHER').length;S.cnt.balO=op.reduce((s,o)=>s+o.bal,0)}
   vBadge();drawDobV(S.vio.dob,ecb);drawOath()}
