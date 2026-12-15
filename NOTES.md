@@ -34,6 +34,7 @@ A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScr
   - `lotModel` reads the lot shape, marks the lot lines that don't touch another lot on the block as street lines, and classes the lot as interior, corner or through. Street width is measured across to the nearest lot on another block; 74 ft or more counts as wide. The user can override wide or narrow per frontage.
   - `feasEnv` builds the shell floor by floor: rear yard or rear yard equivalent, lot coverage cap, base height, setback, maximum height.
   - `feasCalc` fills the shell from the ground up with the lot's permitted floor area, then any neighbor air rights the user ticks, and reports what fits.
+  - Site toggle: Demolish and rebuild (default, builds from the ground) or Keep existing building (new floors start at the existing roof, and PLUTO's gross building area is taken off the permitted floor area).
   - `feasMass` draws the massing as an SVG the user can turn, with neighbors from the building footprints dataset (`5zhs-2jue`, `height_roof`).
   - Lot shapes come from one Carto query for everything within about 260 ft. If that fails it falls back to the block-only query (street widths then unmeasured), and if there is no shape at all, to a rectangle from PLUTO's frontage and depth.
   - Not modelled: R1 to R5, manufacturing, tower and sky exposure plane buildings, dormers, special districts, split lots, commercial rear yard rules, the part of a corner lot beyond 100 ft.
