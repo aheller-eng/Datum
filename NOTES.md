@@ -1,6 +1,6 @@
 # Datum: working notes
 
-Last updated 2026-12-14.
+Last updated 2026-12-15.
 
 ## What it is
 A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScript. It runs entirely in the browser and fetches public data directly from city services. There is no server and no build step.
@@ -31,6 +31,7 @@ A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScr
 - Routes are hash-based: `#bbl-XXXXXXXXXX`, `-violations`, `-laws`, `#my`, `#imd`, `#terms`, `#privacy`
 - Building page tabs: Overview, Violations and complaints, Local laws
 - Alternate addresses: on load, `altInfo()` collects every BIN on the lot (building footprints `5zhs-2jue`, plus BINs in DOB violations and jobs for the block and lot) and every address DOB has used for it. DOB queries run once per BIN; OATH summonses are also searched by each address and tagged when the ticket's lot doesn't match.
+- Violation routing: `PB` (just above `cure()`) maps the most common violation codes to a lane (do it yourself, you + a trade, needs a licensed pro, case by case), who's needed, what to do, proof, cure eligibility and first-offense penalty. Keys are `dob:<ECB infraction code>`, `hpd:<order number>`, `fdny:<OATH charge code>`. OATH-sourced DOB summonses carry the code as `B<code>`, which is stripped. Codes not in `PB` fall back to a route by class. Every violation row shows its lane, each How to cure dialog opens with a Route box, and the Violations tab has a lane count. Source: the "Datum violation cure playbook" sheet (counts from DOB ECB, HPD and OATH open data, 2023 to Dec 2026).
 - Violation cure flow (DOB summonses), five numbered steps: Cure steps, Filing answers, Proof packet, Expeditor review, File in DOB NOW
 - Expeditor review is rule-based (keyword and date checks on the packet text). An AI review is planned and needs a server function holding an API key.
 - Browser storage keys: `datum-my`, `datum-my-owner`, `datum-expeditor`, `datum-aeu`, `datum-pkt`, `datum-use`, `datum-imd-fc`, `nsr-recent`
@@ -47,6 +48,7 @@ All testing so far used Playwright with mocked network responses. Nothing has be
 - LL157 deadline (postponed to no earlier than Jan 1, 2027, possibly 2029)
 - CONH pilot may have lapsed September 27, 2026
 - DOB NOW field labels and order in the Filing answers step (taken from DOB's written instructions, not the live screens)
+- Violation routing content (`PB`): cure steps are summaries, not checked against agency rules; penalties were read from 1 RCNY 102-01 by an automated reader; FDNY cure eligibility unknown
 - Terms and Privacy are drafts and have not been reviewed by counsel
 
 ## Open items
