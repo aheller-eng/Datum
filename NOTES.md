@@ -1,6 +1,6 @@
 # Datum: working notes
 
-Last updated 2026-12-14.
+Last updated 2026-12-15.
 
 ## What it is
 A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScript. It runs entirely in the browser and fetches public data directly from city services. There is no server and no build step.
@@ -28,17 +28,26 @@ A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScr
 - Libraries loaded on demand from CDNs: pdf-lib 1.17.1, JSZip 3.10.1, pdf.js 3.11.174, supabase-js 2.119.2
 
 ## Page structure
-- Routes are hash-based: `#bbl-XXXXXXXXXX`, `-violations`, `-laws`, `#my`, `#imd`, `#terms`, `#privacy`
-- Building page tabs: Overview, Violations and complaints, Local laws
+- Routes are hash-based: `#bbl-XXXXXXXXXX`, `-feasibility`, `-violations`, `-laws`, `#my`, `#imd`, `#terms`, `#privacy`
+- Building page tabs: Overview, Feasibility, Violations and complaints, Local laws
+- Feasibility tab (`feas`, `lotModel`, `feasEnv`, `feasCalc`, `feasDraw`, `feasMass`): the Quality Housing envelope for R6 to R12 and their commercial equivalents.
+  - `lotModel` reads the lot shape, marks the lot lines that don't touch another lot on the block as street lines, and classes the lot as interior, corner or through. Street width is measured across to the nearest lot on another block; 74 ft or more counts as wide. The user can override wide or narrow per frontage.
+  - `feasEnv` builds the shell floor by floor: rear yard or rear yard equivalent, lot coverage cap, base height, setback, maximum height.
+  - `feasCalc` fills the shell from the ground up with the lot's permitted floor area, then any neighbor air rights the user ticks, and reports what fits.
+  - `feasMass` draws the massing as an SVG the user can turn, with neighbors from the building footprints dataset (`5zhs-2jue`, `height_roof`).
+  - Lot shapes come from one Carto query for everything within about 260 ft. If that fails it falls back to the block-only query (street widths then unmeasured), and if there is no shape at all, to a rectangle from PLUTO's frontage and depth.
+  - Not modelled: R1 to R5, manufacturing, tower and sky exposure plane buildings, dormers, special districts, split lots, commercial rear yard rules, the part of a corner lot beyond 100 ft.
 - Alternate addresses: on load, `altInfo()` collects every BIN on the lot (building footprints `5zhs-2jue`, plus BINs in DOB violations and jobs for the block and lot) and every address DOB has used for it. DOB queries run once per BIN; OATH summonses are also searched by each address and tagged when the ticket's lot doesn't match.
 - Violation cure flow (DOB summonses), five numbered steps: Cure steps, Filing answers, Proof packet, Expeditor review, File in DOB NOW
 - Expeditor review is rule-based (keyword and date checks on the packet text). An AI review is planned and needs a server function holding an API key.
-- Browser storage keys: `datum-my`, `datum-my-owner`, `datum-expeditor`, `datum-aeu`, `datum-pkt`, `datum-use`, `datum-imd-fc`, `nsr-recent`
+- Browser storage keys: `datum-feas` (floor heights and deduction), session key `datum-fz-<bbl>` (per-lot feasibility choices), `datum-my`, `datum-my-owner`, `datum-expeditor`, `datum-aeu`, `datum-pkt`, `datum-use`, `datum-imd-fc`, `nsr-recent`
 
 ## Testing
 All testing so far used Playwright with mocked network responses. Nothing has been run end to end against live city data except what the owner has tried by hand. A live pass over ten or so real buildings is the first thing to do.
 
 ## Unverified content (label or verify before calling it accurate)
+- Feasibility rules, read from the Zoning Resolution on 2026-12-15 and not yet checked by a zoning professional: rear yard 20 ft to 75 ft of height and 30 ft above, 30 ft on lots under 40 ft wide, shallow-lot reductions (23-342); rear yard equivalent 40 and 60 ft, none under 110 ft (23-343); no rear yard within 100 ft of a corner (23-344); coverage 80% interior and through, 100% corner (23-362, 23-363); setbacks 10 ft wide and 15 ft narrow (23-433); 680 sf per dwelling unit (23-52). The narrow-building cap (23-738) is applied only in non-contextual districts, carried over from the Overview tab.
+- The Carto query that fetches lots by bounding box (`the_geom && ST_MakeEnvelope`) has not been run against the live service
 - Quality Housing height table (some source rows were garbled)
 - City of Yes R1 to R5 apartment rules; cannabis treated as retail; auto repair in C2
 - DOB complaint category and disposition code names

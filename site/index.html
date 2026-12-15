@@ -111,7 +111,7 @@ header button[type=submit]:hover{background:var(--patina);border-color:var(--pat
 .empty .mk .spin{transform-origin:center;animation:spin 60s linear infinite}
 .sheet{grid-column:1/-1;list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;border-top:1px solid var(--line)}
 .sheet li{display:grid;gap:4px;padding:20px 22px 22px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);opacity:0;animation:rise .6s var(--ease) both}
-.sheet li:nth-child(1){animation-delay:.15s}.sheet li:nth-child(2){animation-delay:.22s}.sheet li:nth-child(3){animation-delay:.29s}.sheet li:nth-child(4){animation-delay:.36s}.sheet li:nth-child(5){animation-delay:.43s}.sheet li:nth-child(6){animation-delay:.5s}.sheet li:nth-child(7){animation-delay:.57s}.sheet li:nth-child(8){animation-delay:.64s}
+.sheet li:nth-child(1){animation-delay:.15s}.sheet li:nth-child(2){animation-delay:.22s}.sheet li:nth-child(3){animation-delay:.29s}.sheet li:nth-child(4){animation-delay:.36s}.sheet li:nth-child(5){animation-delay:.43s}.sheet li:nth-child(6){animation-delay:.5s}.sheet li:nth-child(7){animation-delay:.57s}.sheet li:nth-child(8){animation-delay:.64s}.sheet li:nth-child(9){animation-delay:.71s}
 .sheet b{font:700 19px/1.2 var(--disp);color:var(--ink);letter-spacing:-.01em}
 .sheet .no{font:600 12px var(--mono);color:var(--amber)}
 .lead>*{animation:rise .7s var(--ease) both}.lead>*:nth-child(2){animation-delay:.08s}.lead>*:nth-child(3){animation-delay:.16s}.lead>*:nth-child(4){animation-delay:.24s}
@@ -249,6 +249,9 @@ dialog#cureDlg.wide{max-width:800px}
 .pkf{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 8px 28px;font-size:12px}.pkf span{background:var(--soft);border-radius:6px;padding:2px 4px 2px 8px;overflow-wrap:anywhere}
 .pkx{min-height:22px!important;width:22px;padding:0!important;border:0!important;background:transparent!important;color:var(--mute)!important;font-size:16px!important;line-height:1;cursor:pointer}
 .pkp{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.pkp img{width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}.pkp .g{flex:1}
+.mass{min-height:0;height:clamp(300px,36vw,440px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}.mass svg text{font-family:var(--body)}
+.fzl{padding-left:18px;margin:0;font-size:14px}
+.seg{display:inline-flex;gap:6px;z-index:2}.seg button{min-height:36px;padding:0 14px;font-size:13px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 12px #0001}.seg button:hover{background:var(--patina-l);border-color:var(--patina);color:var(--ink)}.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .pmore{display:none;font-size:9px;color:var(--mute);margin-top:4px}
 .ponly{display:none}.ponly-grid{display:none!important}
 
@@ -290,7 +293,7 @@ dialog#cureDlg.wide{max-width:800px}
   h1{font-size:26px;margin-top:10px}h2{font-size:16px;margin:6px 0 8px;break-after:avoid}h3{font-size:13px;break-after:avoid}
   .sub,.note{font-size:9.5px}.kv{font-size:10.5px}.kv dt,.kv dd{padding:2px 0}
   .hero{grid-template-columns:1fr;gap:16px;margin-top:10px}
-  .fig{min-height:230px}.bmap{min-height:220px}.big{font-size:38px}
+  .fig{min-height:230px}.mass{min-height:0;height:340px}.bmap{min-height:220px}.big{font-size:38px}
   .flags{gap:5px;margin-top:8px}.flag{font-size:9.5px;padding:3px 8px}
   .stats{gap:6px 24px;margin-bottom:8px}.stat{padding:4px 8px}.stat .n{font-size:20px}.stat .l{font-size:9px}
   table{font-size:9px}th,td{padding:3px 6px}th{font-size:8.5px}
@@ -305,6 +308,7 @@ dialog#cureDlg.wide{max-width:800px}
   .pane[hidden]{display:block!important}
   .bar{font-size:9.5px}.tag{font-size:8.5px;padding:0 5px}.hgt td[colspan]{font-size:9px!important}.legend{font-size:9px}.flag b,.flag span{font-size:9.5px}
   #svg text{font-size:11px}
+  .fzl{font-size:9.5px}.fzl li{margin-bottom:3px!important}
   a{color:inherit;text-decoration:none}
 }
 </style>
@@ -336,7 +340,7 @@ dialog#cureDlg.wide{max-width:800px}
   <div class="art" aria-hidden="true">
     <svg class="mk" viewBox="-60 -60 120 120"><g fill="none" stroke="currentColor"><circle r="56" stroke-width=".6" stroke-dasharray="2 3" class="spin"/><circle r="40" stroke-width="3"/><line x1="-60" x2="60" stroke-width="1.2"/><line y1="-60" y2="60" stroke-width="1.2"/></g><path d="M0 0V-40A40 40 0 0 0 -40 0Z" fill="currentColor"/><path class="q2" d="M0 0V40A40 40 0 0 0 40 0Z"/></svg>
   </div>
-  <ol class="sheet"><li><span class="no">01</span><b>Zoning envelope</b><span>District, overlays, FAR by use and the floor area left on the table.</span></li><li><span class="no">02</span><b>Height limits</b><span>Base and maximum heights, with the affordable-housing bonus where it applies.</span></li><li><span class="no">03</span><b>Zoning use checker</b><span>Pick a use, such as hotel, self-storage, apartments or a gym, and see if the lot is zoned for it.</span></li><li><span class="no">04</span><b>Neighbor air rights</b><span>A block map of adjacent lots and what they could still sell you.</span></li><li><span class="no">05</span><b>Title and ACRIS</b><span>Deeds, mortgages and the last arm’s-length sale, in plain English.</span></li><li><span class="no">06</span><b>Taxes and status</b><span>Assessments, abatements, loft and rent-stabilization signals.</span></li><li><span class="no">07</span><b>Compliance checker</b><span>Open HPD and DOB violations with step-by-step cures, plus permits, filings and deadlines.</span></li><li><span class="no">08</span><b>Sales comps</b><span>Nearby recorded sales, filterable by class, size and distance.</span></li></ol>
+  <ol class="sheet"><li><span class="no">01</span><b>Zoning envelope</b><span>District, overlays, FAR by use and the floor area left on the table.</span></li><li><span class="no">02</span><b>Height limits</b><span>Base and maximum heights, with the affordable-housing bonus where it applies.</span></li><li><span class="no">03</span><b>Massing study</b><span>The largest shell the zoning allows, drawn on the lot, and whether a neighbor’s air rights fit inside it.</span></li><li><span class="no">04</span><b>Zoning use checker</b><span>Pick a use, such as hotel, self-storage, apartments or a gym, and see if the lot is zoned for it.</span></li><li><span class="no">05</span><b>Neighbor air rights</b><span>A block map of adjacent lots and what they could still sell you.</span></li><li><span class="no">06</span><b>Title and ACRIS</b><span>Deeds, mortgages and the last arm’s-length sale, in plain English.</span></li><li><span class="no">07</span><b>Taxes and status</b><span>Assessments, abatements, loft and rent-stabilization signals.</span></li><li><span class="no">08</span><b>Compliance checker</b><span>Open HPD and DOB violations with step-by-step cures, plus permits, filings and deadlines.</span></li><li><span class="no">09</span><b>Sales comps</b><span>Nearby recorded sales, filterable by class, size and distance.</span></li></ol>
 </div></div></main>
 <footer class="band noprint sitefoot"><div class="wrap">© 2026 Datum · <a href="#terms">Terms and conditions</a> · <a href="#privacy">Privacy policy</a> · A screening tool built on public NYC records. Not legal, zoning or investment advice.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -440,13 +444,13 @@ async function run(q,feature){
     const base=isCondo&&appLot?appLot:p.lot;
     S={p,bbl,bin,pl,label,alt,hood,base,isCondo,vio:{hpd:[],dob:[],ecb:[],oath:[]},cnt:{}};CMP=null;
     if(!bin)S.cnt.dob=S.cnt.ecb=S.cnt.bal=0;
-    wantTab=tab;location.hash='bbl-'+bbl+(tab==='vio'?'-violations':tab==='laws'?'-laws':'');remember(bbl,label);
+    wantTab=tab;location.hash='bbl-'+bbl+(tab==='vio'?'-violations':tab==='laws'?'-laws':tab==='feas'?'-feasibility':'');remember(bbl,label);
     out.innerHTML=shell();
     drawHero();baseFlags();setTab(tab);vBadge();
     await Promise.race([altInfo().catch(()=>{}),new Promise(r=>setTimeout(r,4500))]);if(my!==token)return;
-    const tasks=[['usales',usales],['acris',acris],['tax',tax],['hpd',hpd],['dob',dob],['vCmp',complaints],['vFdny',oathAll],['comps',comps],['air',air],['flags',edes],['flags',conh],['laws',laws]];
+    const tasks=[['usales',usales],['acris',acris],['tax',tax],['hpd',hpd],['dob',dob],['vCmp',complaints],['vFdny',oathAll],['comps',comps],['air',air],['feas',feas],['flags',edes],['flags',conh],['laws',laws]];
     const also={hpd:['vHpd'],dob:['vEcb','vDob'],vFdny:['vOth']};
-    tasks.forEach(([id,fn])=>fn(my).catch(e=>{if(my!==token)return;if(id==='flags')return;for(const k of[id,...(also[id]||[])])if($(k))$(k).innerHTML=`<p class="err">${esc(e.message)}</p>`}));
+    tasks.forEach(([id,fn])=>fn(my).catch(e=>{if(my!==token)return;if(id==='flags')return;if(id==='air'){S.nb=S.nb||[];feasDraw()}for(const k of[id,...(also[id]||[])])if($(k))$(k).innerHTML=`<p class="err">${esc(e.message)}</p>`}));
   }catch(e){if(my===token)out.innerHTML=`<div class="band"><div class="wrap"><p class="err">${esc(e.message)}</p></div></div>`}
 }
 const titleCase=s=>String(s||'').toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g,(m,a,b)=>a+b.toLowerCase());
@@ -489,7 +493,7 @@ function shell(){
     <button class="ghost" id="copy" style="min-height:32px;padding:0 12px">Copy summary</button>
     <button class="ghost" id="print" style="min-height:32px;padding:0 12px">Print / PDF</button></div>
   <div class="flags" id="flags"></div>
-  <nav class="tabs noprint" aria-label="Building sections"><a class="tab on" data-tab="over" href="#bbl-${bbl}">Overview</a><a class="tab" data-tab="vio" href="#bbl-${bbl}-violations">Violations and complaints <b id="vCount" style="display:none"></b></a><a class="tab" data-tab="laws" href="#bbl-${bbl}-laws">Local laws <b id="lCount" style="display:none"></b></a></nav>
+  <nav class="tabs noprint" aria-label="Building sections"><a class="tab on" data-tab="over" href="#bbl-${bbl}">Overview</a><a class="tab" data-tab="feas" href="#bbl-${bbl}-feasibility" data-testid="tab-feasibility">Feasibility</a><a class="tab" data-tab="vio" href="#bbl-${bbl}-violations">Violations and complaints <b id="vCount" style="display:none"></b></a><a class="tab" data-tab="laws" href="#bbl-${bbl}-laws">Local laws <b id="lCount" style="display:none"></b></a></nav>
 </div></div>
 <div class="pane" id="pane-over">
 <div class="band" style="padding-top:0"><div class="wrap">
@@ -546,6 +550,11 @@ ${S.isCondo||/^(C6|C8|D0|D4)/.test(pl.bldgclass||'')?`<section class="band"><div
 <section class="band"><div class="wrap"><h2>DOB permits and filings</h2><div id="dob" class="load">${bin?'Loading DOB…':'No BIN found, so DOB records can’t be matched. Use the DOB BIS link under Additional resources.'}</div></div></section>
 <section class="band pbreak"><div class="wrap"><h2>Sales comps, zip ${esc(pl.zipcode)}</h2><div id="comps" class="load">Loading sales…</div></div></section>
 </div>
+<div class="pane" id="pane-feas" hidden>
+<section class="band pbreak" style="padding-top:0"><div class="wrap"><h2>Feasibility: envelope and massing</h2>
+  <p class="sub" style="max-width:760px">The largest building shell the zoning allows on this lot, how much of the permitted floor area fits inside it, and whether a neighbor’s air rights would fit too.</p>
+  <div id="feas" class="load">Drawing the envelope…</div></div></section>
+</div>
 <div class="pane" id="pane-vio" hidden>
 <section class="band pbreak" style="padding-top:0"><div class="wrap"><h2>Violations and complaints</h2><div id="vSum" class="stats"></div>
   <p class="sub" style="max-width:760px">Everything open against this building at DOB, FDNY, HPD and OATH, plus complaints. Each violation has a How to cure button with the steps, the official forms and your expeditor.</p><p class="sub" id="altNote" style="max-width:760px"></p></div></section>
@@ -577,6 +586,7 @@ function summary(){const{pl,p,label}=S,F=far();const L=[`${label} (BBL ${p.b}-${
   `Lot: ${fmt(num(pl.lotarea))} sf (${num(pl.lotfront)}' x ${num(pl.lotdepth)}')`,
   `Built: ${fmt(num(pl.bldgarea))} gsf, ${F.built.toFixed(2)} FAR, ${pl.numfloors} fl, ${pl.unitsres||0} res units, ${pl.yearbuilt}`,
   `Max FAR ${F.max.toFixed(2)} = ${fmt(F.maxZFA)} sf; unused ~${fmt(F.unused)} sf`];
+  {const C=S.feas?.C;if(C?.ok)L.push(`Envelope (${C.aff?'UAP/MIH':'standard'}): holds ${fmt(C.cap)} sf ZFA in ${C.fl.length} floors to ${C.maxH} ft; ${C.stranded>0?fmt(C.stranded)+' sf of permitted floor area does not fit':fmt(C.spare)+' sf of room for air rights'}`)}
   const fl=[...document.querySelectorAll('#flags .flag')].map(f=>f.textContent.replace(/\s+/g,' ').trim());if(fl.length)L.push('Flags: '+fl.join(' | '));
   if(S.lastDeed)L.push(`Last deed: ${S.lastDeed}`);if(S.hpdLine)L.push(S.hpdLine);if(S.dobLine)L.push(S.dobLine);return L.join('\n')}
 
@@ -773,6 +783,7 @@ async function air(my){
     const dist=Math.hypot((num(l.longitude)-lon0)*kx,(num(l.latitude)-lat0)*ky);
     return{bbl,lot,addr:titleCase(l.address),zone:l.zonedist1,mx,built:num(l.builtfar)||(la?ba/la:0),unused:Math.max(0,mx*la-ba),lm:l.landmark||'',hd:l.histdist||'',owner:l.ownername||'',ar:arByLot[lot]||[],adj,dist,me:bbl===S.bbl,sh}})
     .sort((a,b)=>(b.me-a.me)||(b.adj-a.adj)||(b.unused-a.unused));
+  S.nb=rows;feasDraw();
   const adjR=rows.filter(r=>r.adj),adjUnused=adjR.reduce((s,r)=>s+r.unused,0),arLots=rows.filter(r=>r.ar.length&&!r.me);
   const lmNear=rows.filter(r=>r.lm&&!r.me);
   if(adjUnused>0)addFlag('air','green','Neighbor air rights',`${fmt(adjUnused)} sf unused on ${adjR.filter(r=>r.unused>0).length} adjacent lot${adjR.filter(r=>r.unused>0).length===1?'':'s'}`);
@@ -826,6 +837,280 @@ async function air(my){
       $('bmStreets').innerHTML=roads;s.insertAdjacentHTML('beforeend',`<g>${labels}</g>`);
     }).catch(()=>{});}
 }
+
+// ---------- feasibility: zoning envelope, capacity, air-rights fit, massing ----------
+// Models the Quality Housing envelope in R6 to R12 districts and their commercial equivalents:
+// rear yards (ZR 23-342 to 23-344), lot coverage (23-362, 23-363), base and building heights (23-432), setbacks (23-433).
+// Everything is in feet, x east and y north, measured from the lot's PLUTO centroid.
+const FT=3.28084;
+const G={
+  area:r=>{let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2},
+  ccw:r=>G.area(r)<0?[...r].reverse():r,
+  cen:r=>{let x=0,y=0;for(const p of r){x+=p[0];y+=p[1]}return[x/r.length,y/r.length]},
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1],
+  inside:(p,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c},
+  // keep the part of ring r where (point - p0)·n >= d
+  clip:(r,p0,n,d)=>{const out=[],f=p=>(p[0]-p0[0])*n[0]+(p[1]-p0[1])*n[1]-d;
+    for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],fa=f(a),fb=f(b);
+      if(fa>=0)out.push(a);
+      if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}
+    return out.length>=3&&Math.abs(G.area(out))>1?out:null},
+  // drop the repeated closing point, tiny edges and vertices on a straight run
+  tidy:r=>{r=r.slice();if(r.length>1){const a=r[0],b=r[r.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<.01)r.pop()}
+    let ch=true;while(ch&&r.length>3){ch=false;for(let i=0;i<r.length;i++){const a=r[(i+r.length-1)%r.length],b=r[i],c=r[(i+1)%r.length];
+      const u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(u[0],u[1]),lv=Math.hypot(v[0],v[1]);
+      if(lu<.4||lv<.4||(Math.abs(u[0]*v[1]-u[1]*v[0])/(lu*lv)<.035&&G.dot(u,v)>0)){r.splice(i,1);ch=true;break}}}
+    return G.ccw(r)},
+  // distance along ray p + t·d to segment a-b, or 0 if it misses
+  ray:(p,d,a,b)=>{const sx=b[0]-a[0],sy=b[1]-a[1],den=d[0]*sy-d[1]*sx;if(Math.abs(den)<1e-9)return 0;
+    const qx=a[0]-p[0],qy=a[1]-p[1],t=(qx*sy-qy*sx)/den,u=(qx*d[1]-qy*d[0])/den;return u>=0&&u<=1&&t>0?t:0}
+};
+const fzPref=()=>{let o={};try{o=JSON.parse(localStorage.getItem('datum-feas'))||{}}catch(e){}
+  const cl=(v,d,lo,hi)=>{v=parseFloat(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
+  return{g:cl(o.g,15,9,30),t:cl(o.t,10,8,20),ded:cl(o.ded,5,0,25)}};
+
+// Works out which lot lines face a street, the lot type, and each frontage's street width.
+// same = rings of the other lots on the block, across = rings of lots on other blocks, forced = optional street flag per edge.
+function lotModel(ring,same,across,forced){
+  const R=G.tidy(ring),n=R.length,E=[];
+  for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,no=[dy/len,-dx/len];
+    let st;if(forced)st=!!forced[i];else if(len<3)st=false;
+    else{let hit=0;for(const t of[.2,.5,.8]){const q=[a[0]+dx*t+no[0]*4,a[1]+dy*t+no[1]*4];if(same.some(o=>G.inside(q,o)))hit++}st=hit<2}
+    E.push({i,a,b,len,no,ni:[-no[0],-no[1]],st})}
+  const F=[];
+  for(const e of E){if(!e.st)continue;let f=F.find(f=>G.dot(f.no,e.no)>.9);
+    if(!f){f={es:[],len:0,sx:0,sy:0,no:e.no,long:e};F.push(f)}
+    f.es.push(e);f.len+=e.len;f.sx+=e.no[0]*e.len;f.sy+=e.no[1]*e.len;if(e.len>f.long.len)f.long=e;
+    const l=Math.hypot(f.sx,f.sy)||1;f.no=[f.sx/l,f.sy/l]}
+  const fronts=F.filter(f=>f.len>=8).sort((x,y)=>y.len-x.len);
+  for(const f of fronts){const e=f.long;f.ni=[-f.no[0],-f.no[1]];f.p0=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];
+    f.side=['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(((Math.atan2(f.no[0],f.no[1])*180/Math.PI+360)%360)/45)%8];
+    let best=0;for(const t of[.15,.5,.85]){const p=[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t];
+      for(const o of across)for(let i=0;i<o.length;i++){const h=G.ray(p,e.no,o[i],o[(i+1)%o.length]);if(h>8&&h<260&&(!best||h<best))best=h}}
+    f.sw=best}
+  let type='none',pair=null;
+  if(fronts.length===1)type='interior';
+  else if(fronts.length>1){let cor=false;for(let i=0;i<fronts.length;i++)for(let j=i+1;j<fronts.length;j++){if(G.dot(fronts[i].no,fronts[j].no)<-.7)pair=pair||[fronts[i],fronts[j]];else cor=true}
+    type=cor?'corner':'through'}
+  const f0=type==='through'?pair[0]:fronts[0];let depth=0,reach=0;
+  if(f0)for(const v of R)depth=Math.max(depth,G.dot([v[0]-f0.p0[0],v[1]-f0.p0[1]],f0.ni));
+  if(type==='corner')for(const f of fronts)for(const v of R)reach=Math.max(reach,G.dot([v[0]-f.p0[0],v[1]-f.p0[1]],f.ni));
+  const rear=type==='interior'?E.filter(e=>!e.st&&G.dot(e.no,f0.no)<-.5):[];
+  const cen=G.cen(R);let rad=0;for(const v of R)rad=Math.max(rad,Math.hypot(v[0]-cen[0],v[1]-cen[1]));
+  return{R,E,fronts,type,pair,multi:fronts.length>2,depth,reach,width:f0?f0.len:0,rear,area:Math.abs(G.area(R)),cen,rad}}
+
+// The largest shell allowed, floor by floor. o = {g,t,maxBase,maxH,wide:front=>bool}
+function feasEnv(M,o){
+  const fl=[],shallow=M.type==='interior'&&M.depth<95?95-M.depth:0;
+  let cov=M.type==='corner'?1:.8;
+  if(shallow)cov=Math.min(.9,.8+Math.floor((shallow+.3)/5)/100);
+  if(M.type==='through'&&M.depth<190)cov=Math.min(.9,.8+Math.floor((190-M.depth+.3)/5)/100);
+  const ryd=z=>{let d=M.width<39.5?30:z<=75?20:30;if(shallow)d=Math.max(10,d-shallow*.5);return d};
+  const req=z=>{let d=z<=75?40:60;if(M.depth<190)d=Math.max(20,d-(190-M.depth));return d};
+  // where the rear lot line steps, cut the lot into strips running back from the street so each strip meets its own rear line
+  let strips=[{p:M.R,es:M.rear}];
+  if(M.type==='interior'&&M.rear.length>1){const f=M.fronts[0],tx=[-f.no[1],f.no[0]],pj=v=>G.dot([v[0]-f.p0[0],v[1]-f.p0[1]],tx);
+    const cuts=[...new Set(M.rear.flatMap(e=>[pj(e.a),pj(e.b)]).map(v=>Math.round(v*10)/10))].sort((a,b)=>a-b).slice(1,-1);
+    const bs=[-1e6,...cuts,1e6];strips=[];
+    for(let i=0;i<bs.length-1;i++){if(bs[i+1]-bs[i]<1)continue;let p=G.clip(M.R,f.p0,tx,bs[i]);p=p&&G.clip(p,f.p0,[-tx[0],-tx[1]],-bs[i+1]);if(!p)continue;
+      const lo=Math.max(bs[i],Math.min(...p.map(pj))),hi=Math.min(bs[i+1],Math.max(...p.map(pj))),mid=(lo+hi)/2;
+      strips.push({p,es:M.rear.filter(e=>{const a=pj(e.a),b=pj(e.b);return mid>Math.min(a,b)-.05&&mid<Math.max(a,b)+.05})})}}
+  let z=0;for(let i=0;i<200;i++){const z1=z+(i?o.t:o.g);if(z1>o.maxH+.01)break;
+    let polys=[M.R],yard=0;const upper=z1>o.maxBase+.01;
+    if(M.type==='interior'){yard=ryd(z1);polys=strips.flatMap(sp=>{let p=sp.p;for(const e of sp.es)p=p&&G.clip(p,e.a,e.ni,yard);return p?[p]:[]})}
+    else if(M.type==='through'&&M.depth>=109.5){yard=req(z1);const m=(M.depth-yard)/2;polys=M.pair.map(f=>G.clip(M.R,f.p0,f.no,-m)).filter(Boolean)}
+    if(upper)for(const f of M.fronts){const s=o.wide(f)?10:15;for(const e of f.es)polys=polys.map(p=>G.clip(p,e.a,e.ni,s)).filter(Boolean)}
+    let area=polys.reduce((s,p)=>s+Math.abs(G.area(p)),0),capped=false;
+    if(area>cov*M.area+1){area=cov*M.area;capped=true}
+    if(area<150)break;
+    fl.push({i,z0:z,z1,polys,area,capped,upper,yard});z=z1}
+  return{fl,cov,shallow,ryd,req}}
+
+function feasCalc(){const st=S.feas,M=st.model,pl=S.pl,pr=fzPref(),lot=num(pl.lotarea)||M.area;
+  const z=pl.zonedist1||'',eq=resEquiv(z),k=htKey(eq),H=HT[k],contextual=/[ABDX]$/.test(k);
+  const rf=num(pl.residfar),af=num(pl.affresfar),aff=st.scen==='aff'&&af>0,far=aff?af:rf;
+  const C={ok:false,z,eq,k,contextual,rf,af,aff,far,lot,pr};
+  if(!H){C.why=`${z||'This lot'}${eq&&eq!==z?` (residential equivalent ${eq})`:''} doesn’t use the Quality Housing envelope that Datum models. So far the study covers R6 to R12 districts and the commercial districts that take their bulk rules.`;return C}
+  if(!(far>0)){C.why=`PLUTO shows no residential floor area ratio for this lot (${z}), so there is no residential envelope to test.`;return C}
+  if(M.type==='none'){C.why='Datum couldn’t find a street frontage on this lot, so it can’t place the yards and setbacks.';return C}
+  const wideOf=f=>{const ov=st.ov[M.fronts.indexOf(f)];return ov?ov==='w':f.sw>=74};
+  const anyWide=M.fronts.some(wideOf),hs=anyWide||!H.n?H.w:H.n;
+  let maxBase=hs[aff?3:1],maxH=hs[aff?4:2];const caps=[];
+  if(k==='R8'&&aff&&anyWide)caps.push('R8 outside MIH areas, within 100 ft of a wide street, with UAP or senior housing may go to a 125 ft base and 175 ft building. Datum uses the 105 and 145 ft values that apply inside MIH areas.');
+  const lh=pl.ltdheight?{'LH-1':50,'LH-1A':60,'LH-2':70,'LH-3':100}[String(pl.ltdheight).toUpperCase()]:0;
+  if(lh&&lh<maxH){maxH=lh;maxBase=Math.min(maxBase,lh);caps.push(`Limited Height District ${pl.ltdheight} caps the building at ${lh} ft (ZR 23-739).`)}
+  if(M.width&&M.width<44.5&&/^(R7-2|R8|R9|R10)/.test(eq)&&!contextual){const f=M.fronts[0],sw=f.sw||(wideOf(f)?100:60),cap=Math.min(100,Math.round(sw));
+    if(cap<maxH){maxH=cap;maxBase=Math.min(maxBase,cap);caps.push(`Narrow-building rule: the lot is ${Math.round(M.width)} ft wide, under 45 ft, so height is capped at the street width or 100 ft, whichever is less. Datum used ${cap} ft (ZR 23-738).`)}}
+  const env=feasEnv(M,{g:pr.g,t:pr.t,maxBase,maxH,wide:wideOf}),fl=env.fl,k1=1-pr.ded/100;
+  const gross=fl.reduce((s,f)=>s+f.area,0),cap=gross*k1,perm=far*lot;
+  const nb=(S.nb||[]).filter(r=>r.adj&&r.unused>0),picked=nb.filter(r=>st.pick.has(r.bbl)),air=picked.reduce((s,r)=>s+r.unused,0)+(st.extra||0);
+  let rem=perm,remAir=air,usedFl=0,builtH=0;
+  for(const f of fl){const zf=f.area*k1;f.zfa=zf;f.own=Math.min(zf,rem);rem-=f.own;f.air=Math.min(zf-f.own,remAir);remAir-=f.air;f.free=zf-f.own-f.air;
+    f.use=f.own+f.air<1?'free':f.air>f.own?'air':'own';if(f.use!=='free'){usedFl++;builtH=f.z1}}
+  const own=perm-rem,airFit=air-remAir,res=own+airFit,du=res/680;
+  Object.assign(C,{ok:true,H,wideOf,anyWide,mixed:anyWide&&M.fronts.some(f=>!wideOf(f)),maxBase,maxH,minBase:hs[0],caps,env,fl,gross,cap,perm,nb,picked,air,own,stranded:Math.max(0,rem),spare:Math.max(0,cap-own),airFit,airOut:Math.max(0,remAir),usedFl,builtH,
+    baseFl:fl.filter(f=>!f.upper).length,units:Math.floor(du)+(du%1>=.75?1:0),builtGross:res/k1});
+  return C}
+
+async function feas(my){
+  if(!$('feas'))return;const{pl,p}=S,lat0=num(pl.latitude),lon0=num(pl.longitude);
+  const kx=111320*Math.cos(lat0*Math.PI/180)*FT,ky=110574*FT,xy=c=>[(c[0]-lon0)*kx,(c[1]-lat0)*ky];
+  const r=Math.max(num(pl.lotfront),num(pl.lotdepth),Math.sqrt(num(pl.lotarea)))*.75+260;
+  const w=lon0-r/kx,e=lon0+r/kx,so=lat0-r/ky,n=lat0+r/ky,f6=v=>v.toFixed(6);
+  const carto=q=>fetch('https://planninglabs.carto.com/api/v2/sql?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():{rows:[]}).then(j=>j.rows||[]).catch(()=>[]);
+  let [geo,fps]=await Promise.all([
+    carto(`SELECT bbl,block,borocode,ST_AsGeoJSON(the_geom,6) g FROM dcp_mappluto WHERE the_geom && ST_MakeEnvelope(${f6(w)},${f6(so)},${f6(e)},${f6(n)},4326)`),
+    soda('5zhs-2jue',{$select:'the_geom,height_roof,mappluto_bbl,base_bbl',$where:`within_box(the_geom,${f6(n)},${f6(w)},${f6(so)},${f6(e)})`,$limit:800}).catch(()=>[])]);
+  let wide=geo.length>0;
+  if(!wide)geo=await carto(`SELECT bbl,block,borocode,ST_AsGeoJSON(the_geom,6) g FROM dcp_mappluto WHERE borocode=${p.b} AND block=${p.block}`);
+  if(my!==token)return;
+  const outer=g=>{const ps=g.type==='MultiPolygon'?g.coordinates:g.type==='Polygon'?[g.coordinates]:[];let best=null,ba=0;
+    for(const pg of ps){if(!pg[0]||pg[0].length<4)continue;const ring=G.tidy(pg[0].map(xy)),a=Math.abs(G.area(ring));if(a>ba){ba=a;best=ring}}return best};
+  const lots=[];for(const row of geo){try{const ring=outer(JSON.parse(row.g));if(ring)lots.push({bbl:String(row.bbl).split('.')[0],blk:+row.borocode===p.b&&+row.block===p.block,ring})}catch(e){}}
+  const bldgs=[];for(const f of fps){try{const ring=outer(f.the_geom),h=num(f.height_roof);if(ring&&h>4)bldgs.push({ring,h,me:[f.mappluto_bbl,f.base_bbl].includes(S.bbl)})}catch(e){}}
+  const me=lots.find(l=>l.bbl===S.bbl);let model,fallback=false;
+  if(me){me.me=true;model=lotModel(me.ring,lots.filter(l=>l.blk&&!l.me).map(l=>l.ring),lots.filter(l=>!l.blk).map(l=>l.ring))}
+  if(!model||model.type==='none'){
+    // no usable lot shape: a rectangle from PLUTO's frontage and depth, street to the south, shaped by PLUTO's lot type
+    const fw=num(pl.lotfront)||Math.sqrt(num(pl.lotarea))||25,dp=num(pl.lotdepth)||num(pl.lotarea)/fw||100,lt=String(pl.lottype||'');
+    const ring=[[-fw/2,-dp/2],[fw/2,-dp/2],[fw/2,dp/2],[-fw/2,dp/2]];
+    model=lotModel(ring,[],[],[true,lt==='3',lt==='4',false]);fallback=true;if(!me)lots.push({bbl:S.bbl,blk:true,ring,me:true})}
+  let saved={};try{saved=JSON.parse(sessionStorage.getItem('datum-fz-'+S.bbl))||{}}catch(e){}
+  S.feas={ready:true,model,lots,bldgs,wide,fallback,scen:saved.scen==='aff'?'aff':'std',ov:saved.ov||{},pick:new Set(saved.pick||[]),extra:+saved.extra||0,view:'env',az:saved.az==null?(model.fronts[0]?-122-Math.atan2(model.fronts[0].no[1],model.fronts[0].no[0])*180/Math.PI:-32):+saved.az};
+  feasDraw()}
+function feasKeep(){const s=S.feas;try{sessionStorage.setItem('datum-fz-'+S.bbl,JSON.stringify({scen:s.scen,ov:s.ov,pick:[...s.pick],extra:s.extra,az:s.az}))}catch(e){}}
+
+function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.feas,M=st.model,C=feasCalc(),pl=S.pl,pr=C.pr;st.C=C;el.className='';
+  const hasEx=st.bldgs.some(b=>b.me);if(!C.ok)st.view='ex';
+  const typeName={interior:'Interior lot',corner:'Corner lot',through:'Through lot',none:'Lot'}[M.type];
+  const plt={3:'corner',4:'through',5:'interior'}[String(pl.lottype||'')],mismatch=plt&&M.type!=='none'&&plt!==M.type&&!st.fallback;
+  const fig=`<div class="fig mass" id="fzFig"><svg id="fzSvg" role="img" aria-label="Massing study of the lot and its neighbors"></svg>
+      <div class="seg noprint" style="position:absolute;left:12px;top:12px">${C.ok?`<button type="button" data-fzv="env" class="${st.view==='env'?'on':''}" data-testid="button-view-envelope">Envelope</button><button type="button" data-fzv="ex" class="${st.view==='ex'?'on':''}" data-testid="button-view-existing">Existing building</button>`:''}</div>
+      <div class="seg noprint" style="position:absolute;right:12px;bottom:12px"><button type="button" data-fzr="-15" aria-label="Rotate left" data-testid="button-rotate-left">⟲</button><button type="button" data-fzr="15" aria-label="Rotate right" data-testid="button-rotate-right">⟳</button></div></div>
+    <div class="legend"><span><i style="background:#1e6b62"></i>This lot’s own floor area</span><span><i style="background:#f2b33d"></i>Neighbor air rights</span><span><i style="border:2px dashed #1e6b62"></i>Unused envelope</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Existing buildings (city footprints and roof heights)</span></div>
+    <p class="note noprint">Drag the model to turn it.</p>`;
+  if(!C.ok){el.innerHTML=`<div class="grid2"><div>${fig}</div><div><p class="err" style="color:var(--ink)">${esc(C.why)}</p><p class="note">The model shows the existing buildings on and around the lot. Height limits for this district, where a table applies, are on the Overview tab.</p></div></div>`;feasMass();return}
+  const close=Math.abs(C.cap-C.perm)<=C.perm*.02&&!C.air;
+  let verdict,tone;
+  if(close){tone='green';verdict=`<b>Floor area and envelope are a close match.</b> The envelope holds ${fmt(C.cap)} sf against ${fmt(C.perm)} sf permitted, so there is little room for purchased air rights and little floor area stranded.`}
+  else if(C.stranded>0){tone='red';verdict=`<b>The envelope runs out before the floor area does.</b> ${fmt(C.stranded)} sf of this lot’s own ${fmt(C.perm)} sf can’t be built inside the height and setback limits. Buying air rights adds nothing here without a taller envelope.`}
+  else{tone='green';verdict=`<b>The lot’s full floor area fits, with room to spare.</b> The envelope can take ${fmt(C.spare)} sf more than the ${fmt(C.perm)} sf this lot is allowed. That is the most air rights the site can absorb as-of-right.`}
+  const airLine=C.air?`<div style="margin-top:10px"><b>Air rights tested: ${fmt(C.air)} sf.</b> ${C.airOut<1?`All of it fits, taking the building to ${C.usedFl} floors and about ${Math.round(C.builtH)} ft.`:C.airFit<1?'None of it fits. The envelope is already full.':`${fmt(C.airFit)} sf fits and ${fmt(C.airOut)} sf does not.`}</div>`:'';
+  const frontRow=(f,i)=>{const ov=st.ov[i]||'',auto=f.sw?`${f.sw>=74?'wide':'narrow'}, measured ${Math.round(f.sw)} ft`:'narrow, not measured';
+    return`<label>${esc(f.side[0].toUpperCase()+f.side.slice(1))} frontage · ${Math.round(f.len)} ft<select data-fz="ov" data-i="${i}" data-testid="select-street-${i}"><option value=""${ov?'':' selected'}>Auto (${auto})</option><option value="w"${ov==='w'?' selected':''}>Wide street (75 ft or more)</option><option value="n"${ov==='n'?' selected':''}>Narrow street</option></select></label>`};
+  const controls=`<div class="aeu noprint"><h4>Assumptions you can change</h4><div class="g">
+      ${C.af>C.rf?`<label>Program<select data-fz="scen" data-testid="select-scenario"><option value="std"${C.aff?'':' selected'}>Standard residential · ${C.rf.toFixed(2)} FAR</option><option value="aff"${C.aff?' selected':''}>With UAP / MIH affordable · ${C.af.toFixed(2)} FAR</option></select></label>`:''}
+      ${M.fronts.map(frontRow).join('')}
+      <label>Ground floor height (ft)<input type="number" data-fz="g" min="9" max="30" step="0.5" value="${pr.g}" data-testid="input-ground-height"></label>
+      <label>Upper floor height (ft)<input type="number" data-fz="t" min="8" max="20" step="0.5" value="${pr.t}" data-testid="input-floor-height"></label>
+      <label>Floor area not counted toward FAR (%)<input type="number" data-fz="ded" min="0" max="25" step="1" value="${pr.ded}" data-testid="input-deductions"></label></div></div>`;
+  const nbBlock=S.nb===undefined?'<p class="sub">Loading the adjacent lots…</p>':`${C.nb.length?`<div class="scroll"><table class="stack"><thead><tr><th>Add</th><th>Adjacent lot</th><th>Zoning</th><th class="r">Unused sf</th><th>Flags</th></tr></thead><tbody>${C.nb.map(r=>`<tr class="${st.pick.has(r.bbl)?'hl':''}"><td><input type="checkbox" data-fz="pick" data-bbl="${esc(r.bbl)}" ${st.pick.has(r.bbl)?'checked':''} aria-label="Add lot ${r.lot}" data-testid="checkbox-merge-${esc(r.bbl)}"></td><td>Lot ${r.lot} · ${esc(r.addr)}</td><td>${esc(r.zone)}</td><td class="r"><b>${fmt(r.unused)}</b></td><td>${[r.lm?'<span class="tag red">Landmark</span>':'',r.ar.length?'<span class="tag amber">Air-rights filing</span>':'',r.zone!==pl.zonedist1?'<span class="tag">Different district</span>':''].join(' ')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No adjacent lot shows unused floor area in PLUTO.</p>'}
+    <div class="aeu noprint" style="margin-top:10px"><div class="g"><label>Other floor area to test (sf)<input type="number" data-fz="extra" min="0" step="500" value="${st.extra||''}" placeholder="0" data-testid="input-extra-air"></label></div></div>`;
+  const useTag={own:'<span class="tag blue">Own floor area</span>',air:'<span class="tag amber">Air rights</span>',free:'<span class="tag st-grey">Unused envelope</span>'};
+  const A=[`<b>${typeName}</b>, found from the lot lines that don’t touch another lot on the block${st.fallback?'. The lot shape wasn’t available, so this is a rectangle from PLUTO’s frontage and depth with the street on one side':''}.`];
+  if(mismatch)A.push(`<span style="color:var(--red)">PLUTO classes this lot as a ${plt} lot. Check which is right before relying on the yards below.</span>`);
+  if(M.type==='interior')A.push(`<b>Rear yard:</b> ${M.width<39.5?`30 ft, because the lot is under 40 ft wide (${Math.round(M.width)} ft)`:'20 ft up to 75 ft of height, 30 ft above that'}${C.env.shallow?`, reduced 6 in for each foot the lot is under 95 ft deep (${Math.round(M.depth)} ft deep, yard no less than 10 ft). The reduction assumes the lot was this shallow on Dec 15, 1961`:''} (ZR 23-342).`);
+  if(M.type==='corner')A.push(`<b>No rear yard</b> within 100 ft of the corner (ZR 23-344)${M.reach>101?`. <span style="color:var(--red)">This lot runs ${Math.round(M.reach)} ft back from a street, and the part beyond 100 ft can need a rear yard that isn’t modelled.</span>`:''}`);
+  if(M.type==='through')A.push(M.depth<109.5?`<b>No rear yard equivalent:</b> the lot is ${Math.round(M.depth)} ft street to street, under 110 ft (ZR 23-343).`:`<b>Rear yard equivalent:</b> an open area midway between the streets, ${Math.round(C.env.req(20))} ft deep up to 75 ft of height and ${Math.round(C.env.req(100))} ft above${M.depth<190?' (reduced for a lot under 190 ft deep, assuming that depth dates from Dec 15, 1961)':''} (ZR 23-343).`);
+  if(M.multi)A.push('<span style="color:var(--red)">The lot fronts on three or more streets. Datum treats all of it as a corner lot.</span>');
+  A.push(`<b>Lot coverage:</b> ${Math.round(C.env.cov*100)}% maximum (ZR 23-362${C.env.cov>.8&&C.env.cov<1?', raised for a shallow lot under 23-363':''}). Floor plates are capped at that share of the lot.`);
+  A.push(`<b>Heights:</b> ${esc(C.z)}${C.eq!==C.z?` as ${esc(C.eq)}`:''}, ${C.anyWide?'wide':'narrow'}-street column${C.aff?', with qualifying affordable housing':''}: base up to ${C.maxBase} ft, building up to ${C.maxH} ft (ZR 23-432).${C.mixed?' The lot has both wide and narrow frontages. The wide-street heights apply within 100 ft of the wide street, and Datum applies them to the whole lot.':''}`);
+  A.push(`<b>Setback above the base:</b> 10 ft from a wide street, 15 ft from a narrow street, starting at the last floor that tops out at or under ${C.maxBase} ft (ZR 23-433). Street walls sit on the street line.`);
+  for(const c of C.caps)A.push(esc(c));
+  A.push(`<b>Floors:</b> ${pr.g} ft ground floor and ${pr.t} ft above, ${fl0(C)}. ${pr.ded}% of each floor is treated as not counting toward FAR.`);
+  const N=['Dormers, which can project into the setback (ZR 23-413), and other permitted obstructions such as bulkheads.',
+    'The one-story rear yard allowance for ground-floor commercial or community facility space, and commercial or community facility floor area ratios.',
+    'Tower, sky exposure plane and eligible-site rules (ZR 23-434, 23-435, 23-73), which can allow a different shape'+(C.contextual?'':' in this non-contextual district')+'.',
+    'Street wall line-up and recess rules (ZR 23-431), courts, minimum window distances and building code limits.',
+    'Split lots: only the first zoning district is modelled.'+(pl.zonedist2?` <b>This lot also has ${esc(pl.zonedist2)}.</b>`:'')];
+  for(const sp of[pl.spdist1,pl.spdist2,pl.spdist3].filter(Boolean))N.push(`<b>Special district ${esc(sp)}${SPD[sp]?' ('+SPD[sp]+')':''}</b> can replace any of these rules. Its chapter isn’t modelled.`);
+  if(pl.histdist||pl.landmark)N.push('<b>Landmarks review.</b> The lot is a landmark or in a historic district, so massing needs LPC approval.');
+  if(C.nb.some(r=>st.pick.has(r.bbl)))N.push('A zoning lot merger changes the zoning lot, so yards, coverage and frontage are then measured on the merged lot. Datum keeps the envelope on this lot alone.');
+  el.innerHTML=`<div class="stats">
+      <div class="stat"><div class="n" data-testid="text-capacity">${fmt(C.cap)} sf</div><div class="l">Envelope capacity (zoning floor area)</div></div>
+      <div class="stat"><div class="n" data-testid="text-permitted">${fmt(C.perm)} sf</div><div class="l">Permitted at ${C.far.toFixed(2)} FAR</div></div>
+      ${C.stranded>0?`<div class="stat bad"><div class="n" data-testid="text-stranded">${fmt(C.stranded)} sf</div><div class="l">Floor area the envelope can’t hold</div></div>`:`<div class="stat"><div class="n" style="color:var(--blue)" data-testid="text-spare">${fmt(Math.max(0,C.spare-C.airFit))} sf</div><div class="l">Room left for air rights</div></div>`}
+      <div class="stat"><div class="n">${C.usedFl} fl · ${Math.round(C.builtH)} ft</div><div class="l">Building that uses the floor area</div></div>
+      <div class="stat"><div class="n">${fmt(C.units)}</div><div class="l">Most apartments (680 sf per unit)</div></div></div>
+    <div class="grid2"><div>${fig}</div>
+    <div><div data-testid="text-verdict" style="border:1px solid var(--line);border-left:5px solid var(--${tone});border-radius:10px;padding:14px 16px;background:var(--paper)">${verdict}${airLine}</div>
+      <dl class="kv" style="margin-top:14px"><dt>Lot</dt><dd>${typeName} · ${fmt(C.lot)} sf${M.type!=='corner'?` · ${Math.round(M.width)}′ wide × ${Math.round(M.depth)}′ deep`:''}</dd>
+        <dt>Envelope</dt><dd>${C.fl.length} floors to ${Math.round(C.fl.length?C.fl[C.fl.length-1].z1:0)} ft · base ${C.baseFl} floors · ${fmt(C.gross)} gsf</dd>
+        <dt>Uses the floor area</dt><dd>${C.usedFl} floors · about ${fmt(C.builtGross)} gsf</dd>
+        <dt>Existing building</dt><dd>${fmt(num(pl.bldgarea))} gsf · ${num(pl.numfloors)} floors</dd></dl>
+      ${controls}</div></div>
+    <h3 style="margin-top:26px">Will neighbor air rights fit?</h3>
+    <p class="sub" style="max-width:760px">Tick an adjacent lot to add its unused floor area to this site, as a zoning lot merger would. Datum then fills the envelope from the ground up: this lot’s floor area first, the added floor area on top.</p>
+    ${nbBlock}
+    <details style="margin-top:18px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Floor by floor</summary><div class="scroll"><table class="hgt"><thead><tr><th>Floor</th><th>Top of floor</th><th>Floor plate</th><th>Zoning floor area</th><th>Filled by</th><th>Note</th></tr></thead><tbody>
+      ${[...C.fl].reverse().map(f=>`<tr><td>${f.i+1}</td><td>${Math.round(f.z1*10)/10} ft</td><td>${fmt(f.area)} gsf</td><td>${fmt(f.zfa)} sf</td><td>${useTag[f.use]}${f.use!=='free'&&f.free>1?` <span class="sub" style="font-size:12px">${Math.round((1-f.free/f.zfa)*100)}% of the floor</span>`:''}</td><td style="text-align:left" class="sub">${[f.upper?'Set back from the street':'',f.capped?'Held to the lot coverage limit':''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</tbody></table></div></details>
+    <div class="grid2" style="margin-top:18px"><div><h3 style="margin-top:0">How the envelope was drawn</h3><ul class="fzl">${A.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ul></div>
+    <div><h3 style="margin-top:0">Not modelled</h3><ul class="fzl">${N.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ul></div></div>
+    <p class="note">A first-pass study from PLUTO and the city’s lot map, using the residential bulk rules adopted Dec 5, 2024. The rules were read from the Zoning Resolution but have not been checked by a zoning professional, and a survey can move every number. Confirm with a zoning analysis before pricing a site or air rights.</p>`;
+  feasMass()}
+const fl0=C=>`${C.fl.length} floors fit under the ${C.maxH} ft limit`;
+
+function feasMass(){const s=$('fzSvg');if(!s||!S.feas?.ready)return;const st=S.feas,C=st.C,M=st.model,[cx,cy]=M.cen;
+  const a=st.az*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),SE=.5,CE=.866;
+  const P=(x,y,z)=>{x-=cx;y-=cy;return[x*c-y*sn,-(x*sn+y*c)*SE-z*CE,x*sn+y*c]};
+  const pth=pts=>'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z';
+  const near=r=>{const q=G.cen(r);return Math.hypot(q[0]-cx,q[1]-cy)},RV=Math.max(M.rad*1.25+70,120);
+  const lots=st.lots.filter(l=>l.me||near(l.ring)<RV),ctx=st.bldgs.filter(b=>!b.me&&near(b.ring)<RV),mine=st.bldgs.filter(b=>b.me);
+  const envTop=C.ok&&C.fl.length?C.fl[C.fl.length-1].z1:0,exTop=mine.reduce((m,b)=>Math.max(m,b.h),0);
+  const top=Math.max(st.view==='ex'?exTop:0,C.ok?C.maxH:0,envTop,40);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const grow=q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])};
+  for(const l of lots)for(const v of l.ring)grow(P(v[0],v[1],0));for(const v of M.R){grow(P(v[0],v[1],0));grow(P(v[0],v[1],top))}
+  const u=Math.max(x1-x0,y1-y0)/100,pad=7*u,V=[x0-pad-14*u,y0-pad,x1-x0+2*pad+50*u,y1-y0+2*pad];
+  s.setAttribute('viewBox',V.map(v=>v.toFixed(1)).join(' '));s.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const prism=(r,z0,z1,k)=>{const fs=[];for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l;
+      if(nx*sn+ny*c>=0)continue;const A=P(p[0],p[1],z0),B=P(q[0],q[1],z0);fs.push({d:(A[2]+B[2])/2,s:pth([A,B,P(q[0],q[1],z1),P(p[0],p[1],z1)]),f:nx*c-ny*sn>0?k.s1:k.s2})}
+    fs.sort((x,y)=>y.d-x.d);const at=`stroke="${k.st}" stroke-width="${(k.sw*u).toFixed(2)}" stroke-linejoin="round"${k.dash?` stroke-dasharray="${(1.4*u).toFixed(1)} ${(1.1*u).toFixed(1)}"`:''}${k.fo!=null?` fill-opacity="${k.fo}"`:''}`;
+    return fs.map(f=>`<path d="${f.s}" style="fill:${f.f}" ${at}/>`).join('')+`<path d="${pth(r.map(p=>P(p[0],p[1],z1)))}" style="fill:${k.top}" ${at}/>`};
+  const K={own:{top:'#2f8a7e',s1:'#1e6b62',s2:'#154e48',st:'#fffcf580',sw:.22},
+    air:{top:'#f8cf7c',s1:'#f2b33d',s2:'#d99a1e',st:'#1d243066',sw:.22},
+    free:{top:'#1e6b62',s1:'#1e6b62',s2:'#1e6b62',st:'var(--blue)',sw:.3,dash:1,fo:.07},
+    ctx:{top:'var(--paper)',s1:'var(--soft)',s2:'color-mix(in srgb,var(--soft) 82%,var(--ink))',st:'color-mix(in srgb,var(--ink) 28%,transparent)',sw:.18},
+    ex:{top:'color-mix(in srgb,var(--ink) 62%,var(--paper))',s1:'color-mix(in srgb,var(--ink) 78%,var(--paper))',s2:'var(--ink)',st:'var(--paper)',sw:.2}};
+  let g='';
+  for(const l of lots)if(!l.me)g+=`<path d="${pth(l.ring.map(p=>P(p[0],p[1],0)))}" style="fill:var(--paper)" stroke="currentColor" stroke-opacity=".22" stroke-width="${(.18*u).toFixed(2)}"/>`;
+  g+=`<path d="${pth(M.R.map(p=>P(p[0],p[1],0)))}" style="fill:var(--patina-l)" stroke="#1e6b62" stroke-width="${(.45*u).toFixed(2)}"/>`;
+  const objs=ctx.map(b=>{const d=P(...G.cen(b.ring),0)[2];return{d,s:`<g${d<-M.rad*.6?' opacity=".32"':''}>${prism(b.ring,0,b.h,K.ctx)}</g>`}});
+  let me='';
+  if(st.view==='ex'||!C.ok)for(const b of[...mine].sort((x,y)=>P(...G.cen(y.ring),0)[2]-P(...G.cen(x.ring),0)[2]))me+=prism(b.ring,0,b.h,K.ex);
+  if(C.ok)for(const f of C.fl){const k=st.view==='ex'?K.free:K[f.use];for(const r of[...f.polys].sort((x,y)=>P(...G.cen(y),0)[2]-P(...G.cen(x),0)[2]))me+=prism(r,f.z0,f.z1,k)}
+  objs.push({d:0,s:me});objs.sort((x,y)=>y.d-x.d);g+=objs.map(o=>o.s).join('');
+  const fs=3.3*u,halo=`paint-order:stroke;stroke:var(--paper);stroke-width:${(.9*u).toFixed(1)}px;stroke-linejoin:round`;
+  if(C.ok){
+    for(const f of M.fronts){const q=P(f.p0[0]+f.no[0]*16,f.p0[1]+f.no[1]*16,0);
+      g+=`<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(fs*.9).toFixed(1)}" font-weight="700" fill="currentColor" style="${halo}">${C.wideOf(f)?'WIDE':'NARROW'} STREET${f.sw?' · '+Math.round(f.sw)+' FT':''}</text>`}
+    // height ruler beside the corner of the lot that sits furthest right on screen
+    let rv=M.R[0];for(const v of M.R)if(P(v[0],v[1],0)[0]>P(rv[0],rv[1],0)[0])rv=v;
+    const b0=P(rv[0],rv[1],0),rx=b0[0]+3.5*u,ticks=[[C.maxBase,`Base limit ${C.maxBase} ft`,0],[C.maxH,`Height limit ${C.maxH} ft`,0]];
+    if(st.view==='env'&&C.builtH&&Math.abs(C.builtH-C.maxH)>4&&Math.abs(C.builtH-C.maxBase)>4)ticks.push([C.builtH,`Fills to ${Math.round(C.builtH)} ft`,1]);
+    ticks.sort((x,y)=>x[0]-y[0]);
+    g+=`<line x1="${rx}" x2="${rx}" y1="${b0[1]}" y2="${b0[1]-C.maxH*CE}" stroke="currentColor" stroke-width="${(.25*u).toFixed(2)}"/>`;
+    let last=1e9;for(const[z,t,strong]of ticks){const y=b0[1]-z*CE,ty=Math.min(y,last-fs*1.25);last=ty;
+      g+=`<line x1="${rx-u}" x2="${rx+u}" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="${(.3*u).toFixed(2)}"/><text x="${(rx+2*u).toFixed(1)}" y="${ty.toFixed(1)}" dominant-baseline="central" font-size="${fs.toFixed(1)}" font-weight="${strong?700:600}" fill="${strong?'var(--blue)':'currentColor'}" style="${halo}">${t}</text>`}}
+  // north arrow
+  const nx=-sn,ny=-c*SE,nl=Math.hypot(nx,ny)||1,ax=V[0]+7*u,ay=V[1]+V[3]-7*u,L=4.5*u;
+  g+=`<line x1="${ax-nx/nl*L}" y1="${ay-ny/nl*L}" x2="${ax+nx/nl*L}" y2="${ay+ny/nl*L}" stroke="currentColor" stroke-width="${(.4*u).toFixed(2)}"/><circle cx="${ax+nx/nl*L}" cy="${ay+ny/nl*L}" r="${(.9*u).toFixed(2)}" fill="currentColor"/><text x="${ax+nx/nl*(L+3*u)}" y="${ay+ny/nl*(L+3*u)}" text-anchor="middle" dominant-baseline="central" font-size="${fs.toFixed(1)}" font-weight="700" fill="currentColor">N</text>`;
+  s.innerHTML=g}
+
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset?.fz,st=S.feas;if(!k||!st)return;
+  if(k==='scen')st.scen=t.value;
+  else if(k==='ov'){if(t.value)st.ov[t.dataset.i]=t.value;else delete st.ov[t.dataset.i]}
+  else if(k==='pick'){if(t.checked)st.pick.add(t.dataset.bbl);else st.pick.delete(t.dataset.bbl)}
+  else if(k==='extra')st.extra=Math.max(0,num(t.value));
+  else{const o=fzPref();o[k]=num(t.value);try{localStorage.setItem('datum-feas',JSON.stringify(o))}catch(_){}}
+  feasKeep();feasDraw()});
+document.addEventListener('click',e=>{const st=S.feas;if(!st)return;const v=e.target.closest('[data-fzv]'),r=e.target.closest('[data-fzr]');
+  if(v){st.view=v.dataset.fzv;document.querySelectorAll('[data-fzv]').forEach(b=>b.classList.toggle('on',b===v));feasMass()}
+  if(r){st.az=(st.az+ +r.dataset.fzr+360)%360;feasKeep();feasMass()}});
+{let drag=null,raf=0;
+  document.addEventListener('pointerdown',e=>{const f=e.target.closest('#fzFig');if(!f||e.target.closest('button')||!S.feas)return;drag={x:e.clientX,az:S.feas.az};f.style.cursor='grabbing'});
+  document.addEventListener('pointermove',e=>{if(!drag||!S.feas)return;S.feas.az=(drag.az+(e.clientX-drag.x)*.45+3600)%360;if(!raf)raf=requestAnimationFrame(()=>{raf=0;feasMass()})});
+  const end=()=>{if(!drag)return;drag=null;const f=$('fzFig');if(f)f.style.cursor='';if(S.feas)feasKeep()};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)}
 
 // ---------- cure guidance ----------
 const LINKS={
@@ -1289,7 +1574,7 @@ function drawLaws(){
 function baseHasRS(){return!!document.querySelector('#flags [data-k="rs"]')}
 
 let wantTab='over',runTab='over';
-function setTab(t,scroll){t=t==='vio'||t==='laws'?t:'over';S.tab=t;const a=$('pane-over'),b=$('pane-vio'),c=$('pane-laws');if(!a||!b)return;a.hidden=t!=='over';b.hidden=t!=='vio';if(c)c.hidden=t!=='laws';
+function setTab(t,scroll){t=t==='vio'||t==='laws'||t==='feas'?t:'over';S.tab=t;const a=$('pane-over'),b=$('pane-vio'),c=$('pane-laws'),f=$('pane-feas');if(!a||!b)return;a.hidden=t!=='over';b.hidden=t!=='vio';if(c)c.hidden=t!=='laws';if(f)f.hidden=t!=='feas';
   document.querySelectorAll('.tab').forEach(x=>{const on=x.dataset.tab===t;x.classList.toggle('on',on);x.setAttribute('aria-current',on?'page':'false')});
   if(scroll){const tb=document.querySelector('.tabs');if(tb&&tb.getBoundingClientRect().top<0||scroll==='top')tb.scrollIntoView({block:'start'})}}
 function vBadge(){const c=S.cnt||{},known=['hpd','dob','ecb','fdny'].some(k=>k in c),tot=(c.hpd||0)+(c.dob||0)+(c.ecb||0)+(c.fdny||0)+(c.oth||0),cmp=(c.cDob||0)+(c.cHpd||0);
@@ -2072,7 +2357,7 @@ function showLegal(which){token++;const priv=which==='privacy',secs=priv?PRIV:TE
   window.scrollTo(0,0)}
 
 function route(){const h=location.hash;document.querySelectorAll('.navb').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===h));
-  if(h==='#my'){showBoard();return}if(h==='#imd'){showImd();return}if(h==='#terms'||h==='#privacy'){showLegal(h.slice(1));return}const m=h.match(/^#bbl-(\d{10})(-violations|-laws)?$/);if(!m)return;wantTab=m[2]==='-violations'?'vio':m[2]?'laws':'over';if(m[1]!==S.bbl||!$('acris')){runTab=wantTab;run(m[1])}else setTab(wantTab,true)}
+  if(h==='#my'){showBoard();return}if(h==='#imd'){showImd();return}if(h==='#terms'||h==='#privacy'){showLegal(h.slice(1));return}const m=h.match(/^#bbl-(\d{10})(-violations|-laws|-feasibility)?$/);if(!m)return;wantTab=m[2]==='-violations'?'vio':m[2]==='-feasibility'?'feas':m[2]?'laws':'over';if(m[1]!==S.bbl||!$('acris')){runTab=wantTab;run(m[1])}else setTab(wantTab,true)}
 {const em=location.hash.match(/error_description=([^&]+)/);if(em)setTimeout(()=>toast('Sign-in didn’t complete: '+decodeURIComponent(em[1].replace(/\+/g,' '))),600)}
 myCount();route();window.addEventListener('hashchange',route);authInit();
 }
