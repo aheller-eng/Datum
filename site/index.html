@@ -617,7 +617,7 @@ function summary(){const{pl,p,label}=S,F=far();const L=[`${label} (BBL ${p.b}-${
   `Lot: ${fmt(num(pl.lotarea))} sf (${num(pl.lotfront)}' x ${num(pl.lotdepth)}')`,
   `Built: ${fmt(num(pl.bldgarea))} gsf, ${F.built.toFixed(2)} FAR, ${pl.numfloors} fl, ${pl.unitsres||0} res units, ${pl.yearbuilt}`,
   `Max FAR ${F.max.toFixed(2)} = ${fmt(F.maxZFA)} sf; unused ~${fmt(F.unused)} sf`];
-  {const C=S.feas?.C;if(C?.ok)L.push(`Envelope (${C.aff?'UAP/MIH':'standard'}, ${C.keep?'existing building kept':'site cleared'}): holds ${fmt(C.cap)} sf ZFA in ${C.fl.length} floors to ${C.maxH} ft; ${C.stranded>0?fmt(C.stranded)+' sf of permitted floor area does not fit':fmt(C.spare)+' sf of room for air rights'}`);if(C?.ok&&S.feas.price>0&&C.own>0)L.push(`Price: ${money(S.feas.price)} = $${fmt(S.feas.price/C.own)} per buildable sf on ${fmt(C.own)} sf`)}
+  {const C=S.feas?.C;if(C?.ok)L.push(`Envelope (${C.aff?'UAP/MIH':'standard'}, ${C.keep?'existing building kept':'site cleared'}): holds ${fmt(C.cap)} sf ZFA in ${C.fl.length} floors to ${C.maxH} ft; ${C.stranded>0?fmt(C.stranded)+' sf of permitted floor area does not fit':fmt(C.spare)+' sf of envelope room, '+fmt(C.adjAvail)+' sf unused on adjacent lots, so '+fmt(C.fillable)+' sf of air rights can be added'}`);if(C?.ok&&S.feas.price>0&&C.own>0)L.push(`Price: ${money(S.feas.price)} = $${fmt(S.feas.price/C.own)} per buildable sf on ${fmt(C.own)} sf`)}
   const fl=[...document.querySelectorAll('#flags .flag')].map(f=>f.textContent.replace(/\s+/g,' ').trim());if(fl.length)L.push('Flags: '+fl.join(' | '));
   if(S.lastDeed)L.push(`Last deed: ${S.lastDeed}`);if(S.hpdLine)L.push(S.hpdLine);if(S.dobLine)L.push(S.dobLine);return L.join('\n')}
 
@@ -992,8 +992,9 @@ function feasCalc(){const st=S.feas,M=st.model,pl=S.pl,pr=fzPref(),lot=num(pl.lo
   let rem=avail,remAir=air,usedFl=0,builtH=keep?exH:0;
   for(const f of fl){const zf=f.area*k1;f.zfa=zf;f.own=Math.min(zf,rem);rem-=f.own;f.air=Math.min(zf-f.own,remAir);remAir-=f.air;f.free=zf-f.own-f.air;
     f.use=f.own+f.air<1?'free':f.air>f.own?'air':'own';if(f.use!=='free'){usedFl++;builtH=f.z1}}
+  const adjAvail=nb.reduce((s,r)=>s+r.unused,0),nbReady=S.nb!==undefined;
   const own=avail-rem,airFit=air-remAir,res=own+airFit,du=res/680;
-  Object.assign(C,{ok:true,H,wideOf,anyWide,mixed:anyWide&&M.fronts.some(f=>!wideOf(f)),maxBase,maxH,minBase:hs[0],caps,env,fl,gross,cap,perm,avail,nb,picked,air,own,stranded:Math.max(0,rem),spare:Math.max(0,cap-own),airFit,airOut:Math.max(0,remAir),usedFl,builtH,
+  Object.assign(C,{ok:true,H,wideOf,anyWide,mixed:anyWide&&M.fronts.some(f=>!wideOf(f)),maxBase,maxH,minBase:hs[0],caps,env,fl,gross,cap,perm,avail,nb,picked,air,own,stranded:Math.max(0,rem),spare:Math.max(0,cap-own),adjAvail,nbReady,fillable:Math.min(Math.max(0,cap-own),adjAvail),airFit,airOut:Math.max(0,remAir),usedFl,builtH,
     baseFl:fl.filter(f=>!f.upper).length,units:Math.floor(du)+(du%1>=.75?1:0),builtGross:res/k1});
   return C}
 
@@ -1035,15 +1036,19 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
     <p class="note noprint">Drag the model to turn it.</p>`;
   if(!C.ok){el.innerHTML=`<div class="grid2"><div>${fig}</div><div><p class="err" style="color:var(--ink)">${esc(C.why)}</p><p class="note">The model shows the existing buildings on and around the lot. Height limits for this district, where a table applies, are on the Overview tab.</p></div></div>`;feasMass();return}
   const close=C.avail>0&&Math.abs(C.cap-C.avail)<=C.avail*.02&&!C.air;
+  // room in the envelope is only usable if an adjacent lot has floor area to sell
+  const src=!C.nbReady||C.spare<1?'':C.adjAvail<1?` <b>No adjacent lot shows unused floor area, so that room can’t be filled</b> without a transfer from somewhere else.`
+    :C.adjAvail<C.spare-1?` <b>Adjacent lots show only ${fmt(C.adjAvail)} sf unused, so that is the most that can be added.</b> The other ${fmt(C.spare-C.adjAvail)} sf of the envelope stays empty.`
+    :` Adjacent lots show ${fmt(C.adjAvail)} sf unused, enough to fill it if the owners sell.`;
   let verdict,tone;
   if(C.keep){const top=`above the existing ${C.exH} ft building`;
     if(!C.fl.length){tone='red';verdict=`<b>Nothing can be added on top.</b> The existing building is about ${C.exH} ft tall and the height limit is ${C.maxH} ft, so no new floor fits above it.${C.avail>0?` ${fmt(C.avail)} sf of unused floor area stays stranded unless the building comes down.`:''}`}
-    else if(C.avail<=0){tone='red';verdict=`<b>The existing building already uses the lot’s floor area.</b> It has ${fmt(C.exA)} gsf against ${fmt(C.perm)} sf permitted, so nothing can be added without air rights. The envelope ${top} could hold ${fmt(C.cap)} sf of them.`}
+    else if(C.avail<=0){tone='red';verdict=`<b>The existing building already uses the lot’s floor area.</b> It has ${fmt(C.exA)} gsf against ${fmt(C.perm)} sf permitted, so nothing can be added without air rights. The envelope ${top} could hold ${fmt(C.cap)} sf of them.${src}`}
     else if(C.stranded>0){tone='red';verdict=`<b>Keeping the building strands floor area.</b> The lot has ${fmt(C.avail)} sf unused, and only ${fmt(C.own)} sf fits ${top}. ${fmt(C.stranded)} sf can’t be used without demolishing.`}
-    else{tone='green';verdict=`<b>The unused floor area fits on top.</b> The lot has ${fmt(C.avail)} sf unused, and the envelope ${top} holds ${fmt(C.cap)} sf, leaving room for ${fmt(C.spare)} sf of air rights.`}}
+    else{tone='green';verdict=`<b>The unused floor area fits on top.</b> The lot has ${fmt(C.avail)} sf unused, and the envelope ${top} holds ${fmt(C.cap)} sf, leaving room for ${fmt(C.spare)} sf of air rights.${src}`}}
   else if(close){tone='green';verdict=`<b>Floor area and envelope are a close match.</b> The envelope holds ${fmt(C.cap)} sf against ${fmt(C.perm)} sf permitted, so there is little room for purchased air rights and little floor area stranded.`}
   else if(C.stranded>0){tone='red';verdict=`<b>The envelope runs out before the floor area does.</b> ${fmt(C.stranded)} sf of this lot’s own ${fmt(C.perm)} sf can’t be built inside the height and setback limits. Buying air rights adds nothing here without a taller envelope.`}
-  else{tone='green';verdict=`<b>The lot’s full floor area fits, with room to spare.</b> The envelope can take ${fmt(C.spare)} sf more than the ${fmt(C.perm)} sf this lot is allowed. That is the most air rights the site can absorb as-of-right.`}
+  else{tone='green';verdict=`<b>The lot’s full floor area fits, with room to spare.</b> The envelope can take ${fmt(C.spare)} sf more than the ${fmt(C.perm)} sf this lot is allowed.${src}`}
   if(!C.keep&&C.exA)verdict+=` <span class="sub">Assumes the existing ${fmt(C.exA)} gsf building is demolished.</span>`;
   const airLine=C.air?`<div style="margin-top:10px"><b>Air rights tested: ${fmt(C.air)} sf.</b> ${C.airOut<1?`All of it fits, taking the building to about ${Math.round(C.builtH)} ft.`:C.airFit<1?'None of it fits. The envelope is already full.':`${fmt(C.airFit)} sf fits and ${fmt(C.airOut)} sf does not.`}</div>`:'';
   const frontRow=(f,i)=>{const ov=st.ov[i]||'',auto=f.sw?`${f.sw>=74?'wide':'narrow'}, measured ${Math.round(f.sw)} ft`:'narrow, not measured';
@@ -1112,7 +1117,7 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
   el.innerHTML=`<div class="stats">
       <div class="stat"><div class="n" data-testid="text-capacity">${fmt(C.cap)} sf</div><div class="l">${C.keep?'Envelope above the existing building':'Envelope capacity (zoning floor area)'}</div></div>
       <div class="stat"><div class="n" data-testid="text-permitted">${fmt(C.avail)} sf</div><div class="l">${C.keep?`Unused of ${fmt(C.perm)} sf permitted`:`Permitted at ${C.far.toFixed(2)} FAR`}</div></div>
-      ${C.stranded>0?`<div class="stat bad"><div class="n" data-testid="text-stranded">${fmt(C.stranded)} sf</div><div class="l">Floor area the envelope can’t hold</div></div>`:`<div class="stat"><div class="n" style="color:var(--blue)" data-testid="text-spare">${fmt(Math.max(0,C.spare-C.airFit))} sf</div><div class="l">Room left for air rights</div></div>`}
+      ${C.stranded>0?`<div class="stat bad"><div class="n" data-testid="text-stranded">${fmt(C.stranded)} sf</div><div class="l">Floor area the envelope can’t hold</div></div>`:C.nbReady?`<div class="stat${C.spare>=1&&C.fillable<1?' bad':''}"><div class="n" ${C.spare>=1&&C.fillable<1?'':'style="color:var(--blue)"'} data-testid="text-spare">${fmt(C.fillable)} sf</div><div class="l">Air rights that can be added<br>Envelope room ${fmt(C.spare)} sf · adjacent lots have ${fmt(C.adjAvail)} sf</div></div>`:`<div class="stat"><div class="n" style="color:var(--blue)" data-testid="text-spare">${fmt(C.spare)} sf</div><div class="l">Envelope room for air rights · checking adjacent lots</div></div>`}
       <div class="stat"><div class="n">${C.keep?'+':''}${C.usedFl} fl · ${Math.round(C.builtH)} ft</div><div class="l">${C.keep?'Floors added and new height':'Building that uses the floor area'}</div></div>
       <div class="stat"><div class="n">${fmt(C.units)}</div><div class="l">${C.keep?'Most added apartments':'Most apartments'} (680 sf per unit)</div></div></div>
     <div class="grid2"><div>${fig}</div>
@@ -1126,7 +1131,9 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
     ${priceBlock}
     <h3 style="margin-top:26px">Will neighbor air rights fit?</h3>
     <p class="sub" style="max-width:760px">Tick an adjacent lot to add its unused floor area to this site, as a zoning lot merger would. Datum then fills the envelope from the ground up: this lot’s floor area first, the added floor area on top.</p>
+    ${C.nbReady?`<p data-testid="text-air-cap" style="margin:0 0 12px"><b>Envelope room: ${fmt(C.spare)} sf. Adjacent lots have: ${fmt(C.adjAvail)} sf. Most that can be added: ${fmt(C.fillable)} sf.</b></p>`:''}
     ${nbBlock}
+    ${st.extra>0?`<p class="note">The ${fmt(st.extra)} sf entered as other floor area is not from an adjacent lot in PLUTO. It only counts if there is a real source for it, such as a transfer allowed by a special district or from a landmark.</p>`:''}
     <details style="margin-top:18px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Floor by floor</summary><div class="scroll"><table class="hgt"><thead><tr><th>Floor</th><th>Top of floor</th><th>Floor plate</th><th>Zoning floor area</th><th>Filled by</th><th>Note</th></tr></thead><tbody>
       ${[...C.fl].reverse().map(f=>`<tr><td>${C.keep?'New '+(f.i+1):f.i+1}</td><td>${Math.round(f.z1*10)/10} ft</td><td>${fmt(f.area)} gsf</td><td>${fmt(f.zfa)} sf</td><td>${useTag[f.use]}${f.use!=='free'&&f.free>1?` <span class="sub" style="font-size:12px">${Math.round((1-f.free/f.zfa)*100)}% of the floor</span>`:''}</td><td style="text-align:left" class="sub">${[f.upper?'Set back from the street':'',f.capped?'Held to the lot coverage limit':''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</tbody></table></div></details>
     <div class="grid2" style="margin-top:18px"><div><h3 style="margin-top:0">How the envelope was drawn</h3><ul class="fzl">${A.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ul></div>
