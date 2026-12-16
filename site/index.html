@@ -617,7 +617,7 @@ function summary(){const{pl,p,label}=S,F=far();const L=[`${label} (BBL ${p.b}-${
   `Lot: ${fmt(num(pl.lotarea))} sf (${num(pl.lotfront)}' x ${num(pl.lotdepth)}')`,
   `Built: ${fmt(num(pl.bldgarea))} gsf, ${F.built.toFixed(2)} FAR, ${pl.numfloors} fl, ${pl.unitsres||0} res units, ${pl.yearbuilt}`,
   `Max FAR ${F.max.toFixed(2)} = ${fmt(F.maxZFA)} sf; unused ~${fmt(F.unused)} sf`];
-  {const C=S.feas?.C;if(C?.ok)L.push(`Envelope (${C.aff?'UAP/MIH':'standard'}, ${C.keep?'existing building kept':'site cleared'}): holds ${fmt(C.cap)} sf ZFA in ${C.fl.length} floors to ${C.maxH} ft; ${C.stranded>0?fmt(C.stranded)+' sf of permitted floor area does not fit':fmt(C.spare)+' sf of envelope room, '+fmt(C.adjAvail)+' sf unused on adjacent lots, so '+fmt(C.fillable)+' sf of air rights can be added'}`);if(C?.ok&&S.feas.price>0&&C.own>0)L.push(`Price: ${money(S.feas.price)} = $${fmt(S.feas.price/C.own)} per buildable sf on ${fmt(C.own)} sf`)}
+  {const C=S.feas?.C;if(C?.ok)L.push(`Envelope (${C.aff?'UAP/MIH':'standard'}, ${C.keep?'existing building kept':'site cleared'}): holds ${fmt(C.cap)} sf ZFA in ${C.fl.length} floors to ${C.maxH} ft; ${C.stranded>0?fmt(C.stranded)+' sf of permitted floor area does not fit':fmt(C.spare)+' sf of envelope room, '+fmt(C.adjAvail)+' sf unused on adjacent lots, '+fmt(C.lmAvail)+' sf by landmark transfer, so '+fmt(C.fillable)+' sf of air rights can be added'}`);if(C?.ok&&S.feas.price>0&&C.own>0)L.push(`Price: ${money(S.feas.price)} = $${fmt(S.feas.price/C.own)} per buildable sf on ${fmt(C.own)} sf`)}
   const fl=[...document.querySelectorAll('#flags .flag')].map(f=>f.textContent.replace(/\s+/g,' ').trim());if(fl.length)L.push('Flags: '+fl.join(' | '));
   if(S.lastDeed)L.push(`Last deed: ${S.lastDeed}`);if(S.hpdLine)L.push(S.hpdLine);if(S.dobLine)L.push(S.dobLine);return L.join('\n')}
 
@@ -904,6 +904,9 @@ const G={
       const u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(u[0],u[1]),lv=Math.hypot(v[0],v[1]);
       if(lu<.4||lv<.4||(Math.abs(u[0]*v[1]-u[1]*v[0])/(lu*lv)<.035&&G.dot(u,v)>0)){r.splice(i,1);ch=true;break}}}
     return G.ccw(r)},
+  // distance from point P to segment A-B, and the gap between two rings
+  segd:(P,A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;let t=L?((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(P[0]-A[0]-t*dx,P[1]-A[1]-t*dy)},
+  gap:(a,b)=>{let m=1e9;for(const[x,y]of[[a,b],[b,a]])for(const v of x)for(let i=0;i<y.length;i++)m=Math.min(m,G.segd(v,y[i],y[(i+1)%y.length]));return m},
   // distance along ray p + t·d to segment a-b, or 0 if it misses
   ray:(p,d,a,b)=>{const sx=b[0]-a[0],sy=b[1]-a[1],den=d[0]*sy-d[1]*sx;if(Math.abs(den)<1e-9)return 0;
     const qx=a[0]-p[0],qy=a[1]-p[1],t=(qx*sy-qy*sx)/den,u=(qx*d[1]-qy*d[0])/den;return u>=0&&u<=1&&t>0?t:0}
@@ -988,13 +991,17 @@ function feasCalc(){const st=S.feas,M=st.model,pl=S.pl,pr=fzPref(),lot=num(pl.lo
     if(cap<maxH){maxH=cap;maxBase=Math.min(maxBase,cap);caps.push(`Narrow-building rule: the lot is ${Math.round(M.width)} ft wide, under 45 ft, so height is capped at the street width or 100 ft, whichever is less. Datum used ${cap} ft (ZR 23-738).`)}}
   const env=feasEnv(M,{g:pr.g,t:pr.t,maxBase,maxH,wide:wideOf,start:keep?exH:0}),fl=env.fl,k1=1-pr.ded/100;
   const gross=fl.reduce((s,f)=>s+f.area,0),cap=gross*k1,perm=far*lot,avail=keep?Math.max(0,perm-exA):perm;
-  const nb=(S.nb||[]).filter(r=>r.adj&&r.unused>0),picked=nb.filter(r=>st.pick.has(r.bbl)),air=picked.reduce((s,r)=>s+r.unused,0)+(st.extra||0);
+  const nb=(S.nb||[]).filter(r=>r.adj&&r.unused>0),picked=nb.filter(r=>st.pick.has(r.bbl));
+  // landmark transfers: capped at 20% of this lot's permitted floor area, 30% in commercial or manufacturing districts at 15 FAR or more (ZR 75-422)
+  const adjSet=new Set(nb.map(r=>r.bbl)),lms=(st.lms||[]).filter(l=>!adjSet.has(l.bbl)),lmPct=/^[CM]/.test(z)&&num(pl.commfar)>=15?.3:.2,lmCap=perm*lmPct;
+  const lmAll=lms.reduce((s,l)=>s+l.unused,0),lmAvail=Math.min(lmAll,lmCap),lmPicked=lms.filter(l=>st.lmPick.has(l.bbl)),lmAir=Math.min(lmPicked.reduce((s,l)=>s+l.unused,0),lmCap);
+  const air=picked.reduce((s,r)=>s+r.unused,0)+lmAir+(st.extra||0);
   let rem=avail,remAir=air,usedFl=0,builtH=keep?exH:0;
   for(const f of fl){const zf=f.area*k1;f.zfa=zf;f.own=Math.min(zf,rem);rem-=f.own;f.air=Math.min(zf-f.own,remAir);remAir-=f.air;f.free=zf-f.own-f.air;
     f.use=f.own+f.air<1?'free':f.air>f.own?'air':'own';if(f.use!=='free'){usedFl++;builtH=f.z1}}
   const adjAvail=nb.reduce((s,r)=>s+r.unused,0),nbReady=S.nb!==undefined;
   const own=avail-rem,airFit=air-remAir,res=own+airFit,du=res/680;
-  Object.assign(C,{ok:true,H,wideOf,anyWide,mixed:anyWide&&M.fronts.some(f=>!wideOf(f)),maxBase,maxH,minBase:hs[0],caps,env,fl,gross,cap,perm,avail,nb,picked,air,own,stranded:Math.max(0,rem),spare:Math.max(0,cap-own),adjAvail,nbReady,fillable:Math.min(Math.max(0,cap-own),adjAvail),airFit,airOut:Math.max(0,remAir),usedFl,builtH,
+  Object.assign(C,{ok:true,H,wideOf,anyWide,mixed:anyWide&&M.fronts.some(f=>!wideOf(f)),maxBase,maxH,minBase:hs[0],caps,env,fl,gross,cap,perm,avail,nb,picked,air,own,stranded:Math.max(0,rem),spare:Math.max(0,cap-own),adjAvail,nbReady,lms,lmPct,lmCap,lmAll,lmAvail,lmAir,lmPicked,supply:adjAvail+lmAvail,fillable:Math.min(Math.max(0,cap-own),adjAvail+lmAvail),airFit,airOut:Math.max(0,remAir),usedFl,builtH,
     baseFl:fl.filter(f=>!f.upper).length,units:Math.floor(du)+(du%1>=.75?1:0),builtGross:res/k1});
   return C}
 
@@ -1012,7 +1019,7 @@ async function feas(my){
   if(my!==token)return;
   const outer=g=>{const ps=g.type==='MultiPolygon'?g.coordinates:g.type==='Polygon'?[g.coordinates]:[];let best=null,ba=0;
     for(const pg of ps){if(!pg[0]||pg[0].length<4)continue;const ring=G.tidy(pg[0].map(xy)),a=Math.abs(G.area(ring));if(a>ba){ba=a;best=ring}}return best};
-  const lots=[];for(const row of geo){try{const ring=outer(JSON.parse(row.g));if(ring)lots.push({bbl:String(row.bbl).split('.')[0],blk:+row.borocode===p.b&&+row.block===p.block,ring})}catch(e){}}
+  const lots=[];for(const row of geo){try{const ring=outer(JSON.parse(row.g));if(ring)lots.push({bbl:String(row.bbl).split('.')[0],boro:+row.borocode,block:+row.block,blk:+row.borocode===p.b&&+row.block===p.block,ring})}catch(e){}}
   const bldgs=[];for(const f of fps){try{const ring=outer(f.the_geom),h=num(f.height_roof);if(ring&&h>4)bldgs.push({ring,h,me:[f.mappluto_bbl,f.base_bbl].includes(S.bbl)})}catch(e){}}
   const me=lots.find(l=>l.bbl===S.bbl);let model,fallback=false;
   if(me){me.me=true;model=lotModel(me.ring,lots.filter(l=>l.blk&&!l.me).map(l=>l.ring),lots.filter(l=>!l.blk).map(l=>l.ring))}
@@ -1021,10 +1028,17 @@ async function feas(my){
     const fw=num(pl.lotfront)||Math.sqrt(num(pl.lotarea))||25,dp=num(pl.lotdepth)||num(pl.lotarea)/fw||100,lt=String(pl.lottype||'');
     const ring=[[-fw/2,-dp/2],[fw/2,-dp/2],[fw/2,dp/2],[-fw/2,dp/2]];
     model=lotModel(ring,[],[],[true,lt==='3',lt==='4',false]);fallback=true;if(!me)lots.push({bbl:S.bbl,blk:true,ring,me:true})}
+  // Landmark transfer sources (ZR 75-42): individual landmarks on this block, or on a block this lot faces across a street or intersection.
+  let lms=[];try{const sws=model.fronts.map(f=>f.sw||100).sort((a,b)=>b-a),reach=(model.type==='corner'&&sws.length>1?Math.hypot(sws[0],sws[1]):sws[0]||100)+15;
+    const facing=[...new Set(lots.filter(l=>!l.blk&&l.boro===p.b&&G.gap(model.R,l.ring)<=reach).map(l=>l.block))].slice(0,12);
+    const rows=await soda('64uk-42ks',{$select:'bbl,block,lot,address,landmark,zonedist1,lotarea,bldgarea,residfar,commfar,facilfar',$where:`borocode=${p.b} AND block in(${[p.block,...facing].join(',')}) AND upper(landmark) like '%INDIVIDUAL%'`,$limit:200});
+    if(my!==token)return;
+    lms=rows.map(l=>{const bbl=String(l.bbl).split('.')[0],la=num(l.lotarea);return{bbl,lot:+l.lot,block:+l.block,same:+l.block===p.block,addr:titleCase(l.address||''),zone:l.zonedist1||'',unused:Math.max(0,maxFar(l)*la-num(l.bldgarea))}})
+      .filter(l=>l.bbl!==S.bbl&&l.unused>0).sort((a,b)=>b.unused-a.unused)}catch(e){lms=[]}
   let saved={};try{saved=JSON.parse(sessionStorage.getItem('datum-fz-'+S.bbl))||{}}catch(e){}
-  S.feas={ready:true,model,lots,bldgs,wide,fallback,scen:saved.scen==='aff'?'aff':'std',ov:saved.ov||{},pick:new Set(saved.pick||[]),extra:+saved.extra||0,price:+saved.price||0,mkt:+saved.mkt||0,airp:+saved.airp||0,site:saved.site==='keep'?'keep':'new',az:saved.az==null?(model.fronts[0]?-122-Math.atan2(model.fronts[0].no[1],model.fronts[0].no[0])*180/Math.PI:-32):+saved.az};
+  S.feas={ready:true,model,lots,bldgs,wide,fallback,lms,lmPick:new Set(saved.lmPick||[]),scen:saved.scen==='aff'?'aff':'std',ov:saved.ov||{},pick:new Set(saved.pick||[]),extra:+saved.extra||0,price:+saved.price||0,mkt:+saved.mkt||0,airp:+saved.airp||0,site:saved.site==='keep'?'keep':'new',az:saved.az==null?(model.fronts[0]?-122-Math.atan2(model.fronts[0].no[1],model.fronts[0].no[0])*180/Math.PI:-32):+saved.az};
   feasDraw()}
-function feasKeep(){const s=S.feas;try{sessionStorage.setItem('datum-fz-'+S.bbl,JSON.stringify({scen:s.scen,site:s.site,price:s.price,mkt:s.mkt,airp:s.airp,ov:s.ov,pick:[...s.pick],extra:s.extra,az:s.az}))}catch(e){}}
+function feasKeep(){const s=S.feas;try{sessionStorage.setItem('datum-fz-'+S.bbl,JSON.stringify({scen:s.scen,site:s.site,price:s.price,mkt:s.mkt,airp:s.airp,ov:s.ov,pick:[...s.pick],lmPick:[...s.lmPick],extra:s.extra,az:s.az}))}catch(e){}}
 
 function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.feas,M=st.model,C=feasCalc(),pl=S.pl,pr=C.pr;st.C=C;el.className='';
   const typeName={interior:'Interior lot',corner:'Corner lot',through:'Through lot',none:'Lot'}[M.type];
@@ -1037,9 +1051,10 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
   if(!C.ok){el.innerHTML=`<div class="grid2"><div>${fig}</div><div><p class="err" style="color:var(--ink)">${esc(C.why)}</p><p class="note">The model shows the existing buildings on and around the lot. Height limits for this district, where a table applies, are on the Overview tab.</p></div></div>`;feasMass();return}
   const close=C.avail>0&&Math.abs(C.cap-C.avail)<=C.avail*.02&&!C.air;
   // room in the envelope is only usable if an adjacent lot has floor area to sell
-  const src=!C.nbReady||C.spare<1?'':C.adjAvail<1?` <b>No adjacent lot shows unused floor area, so that room can’t be filled</b> without a transfer from somewhere else.`
-    :C.adjAvail<C.spare-1?` <b>Adjacent lots show only ${fmt(C.adjAvail)} sf unused, so that is the most that can be added.</b> The other ${fmt(C.spare-C.adjAvail)} sf of the envelope stays empty.`
-    :` Adjacent lots show ${fmt(C.adjAvail)} sf unused, enough to fill it if the owners sell.`;
+  const lmTxt=C.lmAvail>=1?` and landmark transfers could add ${fmt(C.lmAvail)} sf`:'';
+  const src=!C.nbReady||C.spare<1?'':C.supply<1?` <b>No adjacent lot shows unused floor area and no nearby landmark has any to transfer, so that room can’t be filled.</b>`
+    :C.supply<C.spare-1?` <b>Adjacent lots show ${fmt(C.adjAvail)} sf unused${lmTxt}, so ${fmt(C.supply)} sf is the most that can be added.</b> The other ${fmt(C.spare-C.supply)} sf of the envelope stays empty.`
+    :` Adjacent lots show ${fmt(C.adjAvail)} sf unused${lmTxt}, enough to fill it if the owners sell.`;
   let verdict,tone;
   if(C.keep){const top=`above the existing ${C.exH} ft building`;
     if(!C.fl.length){tone='red';verdict=`<b>Nothing can be added on top.</b> The existing building is about ${C.exH} ft tall and the height limit is ${C.maxH} ft, so no new floor fits above it.${C.avail>0?` ${fmt(C.avail)} sf of unused floor area stays stranded unless the building comes down.`:''}`}
@@ -1087,6 +1102,12 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
       ${C.airFit>0?`<label>Air rights price ($ per sf, optional)<input type="text" inputmode="decimal" data-fz="airp" value="${st.airp?fmt(st.airp):''}" placeholder="e.g. 200" data-testid="input-air-psf"></label>`:''}</div></div>
     ${ls&&ls.amt!==P?`<p class="try noprint" style="margin-top:10px"><button class="chip" type="button" data-fzp="${ls.amt}" data-testid="button-use-last-sale">Use the last recorded sale: ${money(ls.amt)} · ${esc(ls.date)}</button>${ls.ext?`<span style="color:var(--red)">That deed covered ${ls.ext} other lot${ls.ext===1?'':'s'} too.</span>`:''}</p>`:''}
     ${priceOut}`;
+  const lmBlock=`<h3 style="margin-top:22px">Landmark transfers</h3>
+    <p class="sub" style="max-width:760px">Since Dec 2024 an individual landmark can send unused floor area to any lot on its block, or to a lot facing that block across a street or intersection, by City Planning certification and without a merger (ZR 75-42). The gain is capped at ${Math.round(C.lmPct*100)}% of this lot’s permitted floor area: <b>${fmt(C.lmCap)} sf</b>.</p>
+    ${C.lms.length?`<div class="scroll"><table class="stack"><thead><tr><th>Add</th><th>Landmark lot</th><th>Where</th><th>Zoning</th><th class="r">Unused sf</th></tr></thead><tbody>${C.lms.map(l=>`<tr class="${st.lmPick.has(l.bbl)?'hl':''}"><td><input type="checkbox" data-fz="lmpick" data-bbl="${esc(l.bbl)}" ${st.lmPick.has(l.bbl)?'checked':''} aria-label="Add landmark lot ${l.lot}" data-testid="checkbox-landmark-${esc(l.bbl)}"></td><td><a href="#bbl-${esc(l.bbl)}">Block ${l.block}, lot ${l.lot}</a> · ${esc(l.addr)}</td><td>${l.same?'Same block':'Across the street or intersection'}</td><td>${esc(l.zone)}</td><td class="r"><b>${fmt(l.unused)}</b></td></tr>`).join('')}</tbody></table></div>
+      ${C.lmPicked.length&&C.lmPicked.reduce((s,l)=>s+l.unused,0)>C.lmCap?`<p class="note" style="color:var(--red)">The landmarks ticked have more than the cap allows, so only ${fmt(C.lmCap)} sf is counted.</p>`:''}
+      <p class="note">Unused floor area is PLUTO’s figure. Datum doesn’t check what the landmark has already transferred, and bonuses don’t transfer. The transfer needs a Landmarks Preservation Commission report on a maintenance plan. The envelope stays as drawn unless City Planning also grants a bulk authorization (ZR 75-24) or special permit (ZR 74-79).</p>`
+      :`<p class="sub">No individual landmark with unused floor area on this block or the blocks this lot faces.${st.wide?'':' Only this block could be checked.'}</p>`}`;
   const useTag={own:'<span class="tag blue">Own floor area</span>',air:'<span class="tag amber">Air rights</span>',free:'<span class="tag st-grey">Unused envelope</span>'};
   const demo=[];if(!C.keep&&C.exA){const has=k=>!!document.querySelector(`#flags [data-k="${k}"]`);
     if(has('rs'))demo.push('The building is likely rent stabilized. Stabilized tenants can’t be removed for demolition without state housing agency (DHCR) approval.');
@@ -1117,7 +1138,7 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
   el.innerHTML=`<div class="stats">
       <div class="stat"><div class="n" data-testid="text-capacity">${fmt(C.cap)} sf</div><div class="l">${C.keep?'Envelope above the existing building':'Envelope capacity (zoning floor area)'}</div></div>
       <div class="stat"><div class="n" data-testid="text-permitted">${fmt(C.avail)} sf</div><div class="l">${C.keep?`Unused of ${fmt(C.perm)} sf permitted`:`Permitted at ${C.far.toFixed(2)} FAR`}</div></div>
-      ${C.stranded>0?`<div class="stat bad"><div class="n" data-testid="text-stranded">${fmt(C.stranded)} sf</div><div class="l">Floor area the envelope can’t hold</div></div>`:C.nbReady?`<div class="stat${C.spare>=1&&C.fillable<1?' bad':''}"><div class="n" ${C.spare>=1&&C.fillable<1?'':'style="color:var(--blue)"'} data-testid="text-spare">${fmt(C.fillable)} sf</div><div class="l">Air rights that can be added<br>Envelope room ${fmt(C.spare)} sf · adjacent lots have ${fmt(C.adjAvail)} sf</div></div>`:`<div class="stat"><div class="n" style="color:var(--blue)" data-testid="text-spare">${fmt(C.spare)} sf</div><div class="l">Envelope room for air rights · checking adjacent lots</div></div>`}
+      ${C.stranded>0?`<div class="stat bad"><div class="n" data-testid="text-stranded">${fmt(C.stranded)} sf</div><div class="l">Floor area the envelope can’t hold</div></div>`:C.nbReady?`<div class="stat${C.spare>=1&&C.fillable<1?' bad':''}"><div class="n" ${C.spare>=1&&C.fillable<1?'':'style="color:var(--blue)"'} data-testid="text-spare">${fmt(C.fillable)} sf</div><div class="l">Air rights that can be added<br>Envelope room ${fmt(C.spare)} sf · adjacent lots ${fmt(C.adjAvail)} sf · landmark transfers ${fmt(C.lmAvail)} sf</div></div>`:`<div class="stat"><div class="n" style="color:var(--blue)" data-testid="text-spare">${fmt(C.spare)} sf</div><div class="l">Envelope room for air rights · checking adjacent lots</div></div>`}
       <div class="stat"><div class="n">${C.keep?'+':''}${C.usedFl} fl · ${Math.round(C.builtH)} ft</div><div class="l">${C.keep?'Floors added and new height':'Building that uses the floor area'}</div></div>
       <div class="stat"><div class="n">${fmt(C.units)}</div><div class="l">${C.keep?'Most added apartments':'Most apartments'} (680 sf per unit)</div></div></div>
     <div class="grid2"><div>${fig}</div>
@@ -1131,9 +1152,10 @@ function feasDraw(){const el=$('feas');if(!el||!S.feas?.ready)return;const st=S.
     ${priceBlock}
     <h3 style="margin-top:26px">Will neighbor air rights fit?</h3>
     <p class="sub" style="max-width:760px">Tick an adjacent lot to add its unused floor area to this site, as a zoning lot merger would. Datum then fills the envelope from the ground up: this lot’s floor area first, the added floor area on top.</p>
-    ${C.nbReady?`<p data-testid="text-air-cap" style="margin:0 0 12px"><b>Envelope room: ${fmt(C.spare)} sf. Adjacent lots have: ${fmt(C.adjAvail)} sf. Most that can be added: ${fmt(C.fillable)} sf.</b></p>`:''}
+    ${C.nbReady?`<p data-testid="text-air-cap" style="margin:0 0 12px"><b>Envelope room: ${fmt(C.spare)} sf. Adjacent lots have: ${fmt(C.adjAvail)} sf. Landmark transfers: ${fmt(C.lmAvail)} sf. Most that can be added: ${fmt(C.fillable)} sf.</b></p>`:''}
     ${nbBlock}
-    ${st.extra>0?`<p class="note">The ${fmt(st.extra)} sf entered as other floor area is not from an adjacent lot in PLUTO. It only counts if there is a real source for it, such as a transfer allowed by a special district or from a landmark.</p>`:''}
+    ${lmBlock}
+    ${st.extra>0?`<p class="note">The ${fmt(st.extra)} sf entered as other floor area is not from an adjacent lot or a landmark listed here. It only counts if there is a real source for it, such as a transfer a special district allows.</p>`:''}
     <details style="margin-top:18px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Floor by floor</summary><div class="scroll"><table class="hgt"><thead><tr><th>Floor</th><th>Top of floor</th><th>Floor plate</th><th>Zoning floor area</th><th>Filled by</th><th>Note</th></tr></thead><tbody>
       ${[...C.fl].reverse().map(f=>`<tr><td>${C.keep?'New '+(f.i+1):f.i+1}</td><td>${Math.round(f.z1*10)/10} ft</td><td>${fmt(f.area)} gsf</td><td>${fmt(f.zfa)} sf</td><td>${useTag[f.use]}${f.use!=='free'&&f.free>1?` <span class="sub" style="font-size:12px">${Math.round((1-f.free/f.zfa)*100)}% of the floor</span>`:''}</td><td style="text-align:left" class="sub">${[f.upper?'Set back from the street':'',f.capped?'Held to the lot coverage limit':''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</tbody></table></div></details>
     <div class="grid2" style="margin-top:18px"><div><h3 style="margin-top:0">How the envelope was drawn</h3><ul class="fzl">${A.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ul></div>
@@ -1193,6 +1215,7 @@ document.addEventListener('change',e=>{const t=e.target,k=t.dataset?.fz,st=S.fea
   if(k==='scen')st.scen=t.value;
   else if(k==='ov'){if(t.value)st.ov[t.dataset.i]=t.value;else delete st.ov[t.dataset.i]}
   else if(k==='pick'){if(t.checked)st.pick.add(t.dataset.bbl);else st.pick.delete(t.dataset.bbl)}
+  else if(k==='lmpick'){if(t.checked)st.lmPick.add(t.dataset.bbl);else st.lmPick.delete(t.dataset.bbl)}
   else if(k==='extra')st.extra=Math.max(0,num(t.value));
   else if(k==='price'||k==='mkt'||k==='airp')st[k]=cash(t.value);
   else{const o=fzPref();o[k]=num(t.value);try{localStorage.setItem('datum-feas',JSON.stringify(o))}catch(_){}}
