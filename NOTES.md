@@ -29,6 +29,8 @@ A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScr
 
 ## Page structure
 - Routes are hash-based: `#bbl-XXXXXXXXXX`, `-feasibility`, `-violations`, `-laws`, `#my`, `#imd`, `#terms`, `#privacy`
+- Home page has two path cards: Violations and compliance (`comp`) and Zoning and acquisition diligence (`dev`). Choosing one saves `datum-mode` in browser storage, and lookups then open on the Violations or Feasibility tab (`getMode`, `setMode`, `modeTab`). The `#modeSel` dropdown in the header changes it; Overview clears it.
+- Price per buildable foot calculator, inside the Feasibility tab (`priceBlock` in `feasDraw`): asking price divided by the floor area that fits the envelope, plus lot sf, gross sf, per apartment, an optional market $/buildable sf for implied land value, and an optional air rights price for a blended basis. Offers the last recorded ACRIS sale (`S.lastSale`) as a starting price.
 - Building page tabs: Overview, Feasibility, Violations and complaints, Local laws
 - Feasibility tab (`feas`, `lotModel`, `feasEnv`, `feasCalc`, `feasDraw`, `feasMass`): the Quality Housing envelope for R6 to R12 and their commercial equivalents.
   - `lotModel` reads the lot shape, marks the lot lines that don't touch another lot on the block as street lines, and classes the lot as interior, corner or through. Street width is measured across to the nearest lot on another block; 74 ft or more counts as wide. The user can override wide or narrow per frontage.
