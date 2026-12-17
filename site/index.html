@@ -2239,6 +2239,46 @@ function fcCell(o){const r=IMDFC[o.bbl];if(!r)return'<span class="sub" style="fo
   return(ds.length?ds.slice(0,3).map(h=>`<a class="tag st-red" style="text-decoration:none" href="https://a836-acris.nyc.gov/DS/DocumentSearch/DocumentImageView?doc_id=${esc(h.id)}" target="_blank" rel="noopener" title="${esc(h.ref)}">Referee’s deed ${esc(h.dt.slice(0,4))}</a>`).join(' ')+(ds.length>3?` <span class="sub" style="font-size:11px">+${ds.length-3}</span>`:''):'')+
     (ot?` <span class="sub" style="font-size:11px">${ot} other referee doc${ot>1?'s':''}</span>`:'')}
 
+// ---------- owner scan (HPD registration contacts, PLUTO fallback) ----------
+let IMDOWN={},ownRun=null;try{IMDOWN=JSON.parse(localStorage.getItem('datum-imd-own'))||{}}catch(e){}
+const ownSave=()=>{try{localStorage.setItem('datum-imd-own',JSON.stringify(IMDOWN))}catch(e){}};
+const PORT={};
+function portfolio(c){const h=(c?.businesshousenumber||'').trim(),st=(c?.businessstreetname||'').trim(),z=(c?.businesszip||'').trim();if(!h||!st)return Promise.resolve(null);
+  const k=`${h}|${st}|${z}`.toUpperCase(),q={businesshousenumber:h,businessstreetname:st};if(z)q.businesszip=z;
+  return PORT[k]??=(async()=>{const [regs,names]=await Promise.all([
+      sodaR('feu5-w2e2',{...q,$select:'registrationid',$group:'registrationid',$limit:3000}),
+      sodaR('feu5-w2e2',{...q,$select:'corporationname,count(*) as n',$where:"corporationname is not null AND type in('Agent','SiteManager')",$group:'corporationname',$order:'n DESC',$limit:3})]);
+    return{n:regs.length,more:regs.length>=3000,name:coName(names[0]?.corporationname),nameN:num(names[0]?.n)}})().catch(()=>null)}
+const coName=v=>titleCase(v||'').replace(/\b(Llc|Lp|Llp|Hdfc|Nyc|Ii|Iii|Iv)\b/g,m=>m.toUpperCase());
+async function ownCheck(o){
+  const out={t:Date.now(),src:'',reg:'',lapsed:false,corp:'',officer:'',ownAddr:'',agent:'',agentCo:'',agentAddr:''};
+  const nm=c=>titleCase([c.firstname,c.lastname].filter(Boolean).join(' ').trim()),ad=c=>{const l1=[c.businesshousenumber,c.businessstreetname].filter(Boolean).join(' ').trim(),apt=(c.businessapartment||'').trim();
+    return l1?[titleCase(l1)+(apt?', '+apt.toUpperCase():''),[titleCase(c.businesscity||''),(c.businessstate||'').toUpperCase(),c.businesszip||''].filter(Boolean).join(' ')].filter(Boolean).join(', '):''};
+  const regs=await sodaR('tesw-yqqr',{boroid:o.b,block:o.blk,lot:o.lot,$order:'lastregistrationdate DESC',$limit:3});
+  if(regs[0]){const r=regs[0],cs=await sodaR('feu5-w2e2',{registrationid:r.registrationid,$limit:50}),by=t=>cs.filter(c=>c.type===t);
+    out.src='HPD registration';out.reg=dkey(r.lastregistrationdate);out.lapsed=!!(r.registrationenddate&&r.registrationenddate<new Date().toISOString());
+    const corp=by('CorporateOwner')[0],ind=by('IndividualOwner')[0]||by('JointOwner')[0],head=by('HeadOfficer')[0]||by('Officer')[0],ag=by('Agent')[0]||by('SiteManager')[0];
+    out.corp=coName(corp?.corporationname)||(ind?nm(ind):'');out.officer=head?nm(head):(corp&&ind?nm(ind):'');
+    const ac=[corp,head,ind].filter(Boolean).find(c=>ad(c));out.ownAddr=ac?ad(ac):'';
+    const pf=await portfolio(ac);if(pf){out.port=pf.n;out.portMore=pf.more;out.portName=pf.name;out.portNameN=pf.nameN}
+    if(ag){out.agent=nm(ag);out.agentCo=coName(ag.corporationname);out.agentAddr=ad(ag)}}
+  if(!out.corp){const pl=await sodaR('64uk-42ks',{$where:`bbl=${o.bbl}`,$select:'ownername',$limit:1}).catch(()=>[]);
+    if(pl[0]?.ownername){out.corp=coName(pl[0].ownername);out.src=out.src||'City tax records (name only)'}}
+  return out}
+async function ownScan(){
+  if(ownRun){ownRun.stop=true;return}
+  const todo=imdRows().filter(o=>!IMDOWN[o.bbl]),run=ownRun={stop:false},btn=$('imdOwn');let done=0,fail=0;
+  if(!todo.length){toast('Owners already found for every building shown');ownRun=null;return}
+  btn.textContent='Stop';
+  const prog=()=>{const e=$('imdProg');if(e)e.textContent=`Looking up owners… ${done} of ${todo.length}${fail?` · ${fail} failed`:''}`};prog();
+  let i=0;const worker=async()=>{while(i<todo.length&&!run.stop){const o=todo[i++];try{IMDOWN[o.bbl]=await ownCheck(o)}catch(e){fail++}done++;if(done%5===0){ownSave();prog()}}};
+  await Promise.all([1,2,3,4,5].map(worker));ownSave();ownRun=null;
+  if($('imdBody')){drawImd();const e=$('imdProg');if(e)e.textContent=run.stop?`Stopped after ${done} of ${todo.length}. Results so far are saved.`:fail?`Done. ${fail} buildings failed and can be retried.`:'Done. Owners are saved in this browser. Export to get mailing addresses.'}}
+function ownCell(o){const r=IMDOWN[o.bbl];if(!r)return esc(titleCase(o.owner))+(o.owner?'<br>':'')+'<span class="sub" style="font-size:12px">Not looked up</span>';
+  if(!r.corp&&!r.agent)return esc(titleCase(o.owner))+(o.owner?'<br>':'')+'<span class="sub" style="font-size:12px">No registration found</span>';
+  const who=r.agentCo||r.portName||r.agent||r.corp,find=`https://www.google.com/search?q=${encodeURIComponent(`"${who}" New York contact email`)}`;
+  return`<b>${esc(r.corp||'—')}</b>${r.officer?`<br><span class="sub" style="font-size:12px">${esc(r.officer)}</span>`:''}${r.agentCo||r.agent?`<br><span class="sub" style="font-size:12px">Agent: ${esc([r.agentCo,r.agent].filter(Boolean).join(' · '))}</span>`:''}${r.port>1?`<br><span class="sub" style="font-size:12px">Same mailing address as ${fmt(r.port)}${r.portMore?'+':''} registered buildings${r.portName&&r.portName.toLowerCase()!==(r.agentCo||'').toLowerCase()?`; most often managed by ${esc(r.portName)}`:''}</span>`:''}${r.lapsed?' <span class="tag st-amber" style="font-size:11px">Registration lapsed</span>':''}<br><a href="${esc(find)}" target="_blank" rel="noopener" style="font-size:12px">Find contact ↗</a>`}
+
 const bisUrl=o=>o.bin&&!/^[1-5]0{6}$/.test(o.bin)?`https://a810-bisweb.nyc.gov/bisweb/PropertyProfileOverviewServlet?bin=${encodeURIComponent(o.bin)}`:`https://a810-bisweb.nyc.gov/bisweb/PropertyBrowseByBBLServlet?allborough=${o.b}&allblock=${o.blk}&alllot=${o.lot}`;
 // ---------- Loft Law / IMD buildings list ----------
 let IMD=null,imdF={boro:'',sig:new Set(['strong','possible','historic']),q:'',sort:'last',dir:-1,fc:false};
@@ -2268,7 +2308,7 @@ async function showImd(){
   if(my!==token)return;drawImd();
 }
 function imdRows(){const q=imdF.q.trim().toLowerCase();
-  const rs=IMD.filter(o=>(!imdF.boro||o.b===+imdF.boro)&&imdF.sig.has(o.sig)&&(!imdF.fc||fcDeeds(o).length)&&(!q||o.addr.toLowerCase().includes(q)||o.owner.toLowerCase().includes(q)||o.bbl.includes(q)||String(o.bin).includes(q)));
+  const rs=IMD.filter(o=>(!imdF.boro||o.b===+imdF.boro)&&imdF.sig.has(o.sig)&&(!imdF.fc||fcDeeds(o).length)&&(!q||o.addr.toLowerCase().includes(q)||o.owner.toLowerCase().includes(q)||[IMDOWN[o.bbl]?.corp,IMDOWN[o.bbl]?.officer,IMDOWN[o.bbl]?.agentCo,IMDOWN[o.bbl]?.agent].some(v=>(v||'').toLowerCase().includes(q))||o.bbl.includes(q)||String(o.bin).includes(q)));
   const k=imdF.sort,d=imdF.dir,val=o=>k==='fc'?(fcDeeds(o)[0]?.dt||''):o[k];rs.sort((a,b)=>{const x=val(a),y=val(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y)))*d||a.addr.localeCompare(b.addr)});return rs}
 function drawImd(){const c=s=>IMD.filter(o=>o.sig===s).length;
   $('imdSub').textContent=`${fmt(IMD.length)} buildings flagged for the Loft Board in DOB’s BIS job filings or tagged Loft Law by HPD.`;
@@ -2283,24 +2323,26 @@ function drawImd(){const c=s=>IMD.filter(o=>o.sig===s).length;
     <select id="imdB" aria-label="Borough" style="min-height:44px;font:15px var(--body,inherit);padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper,var(--bg));color:var(--ink)"><option value="">All boroughs</option>${Object.entries(BORO).map(([k,v])=>`<option value="${k}"${imdF.boro===k?' selected':''}>${v}</option>`).join('')}</select>
     ${Object.entries(SIG).map(([k,[l]])=>`<label><input type="checkbox" class="imdG" value="${k}"${imdF.sig.has(k)?' checked':''}> ${l}</label>`).join('')}
     <label><input type="checkbox" id="imdFcOnly"${imdF.fc?' checked':''}> Foreclosure only</label>
-    <button id="imdScan" style="min-height:40px">Check for foreclosures</button>
+    <button id="imdOwn" style="min-height:40px">Find owners</button>
+    <button class="ghost" id="imdScan" style="min-height:40px">Check for foreclosures</button>
     <button class="ghost" id="imdCsv" style="min-height:40px">Export to Excel (.csv)</button></div>
   <div class="sub" id="imdProg" style="font-size:13px;margin-bottom:4px"></div>
   <div class="sub" id="imdN" style="font-size:13px;margin-bottom:6px"></div>
   <div class="scroll"><table class="stack" id="imdT"></table></div>
   <p class="note">How to read this: DOB marks a job filing “Loft Board” when the building is, or was, an interim multiple dwelling. That flag stays on old filings after a building legalizes, and applicants sometimes tick it in error, so this list is wider than the Loft Board’s current registry (about 296 buildings in its 2026 registration cycle). “Likely active” means HPD’s building record still carries the Loft Law program tag. The Loft Board’s own records are the legal source.</p>
+  <p class="note">Owner lookup: it reads each building’s current HPD registration for the owning entity, its head officer, the managing agent and their business mailing addresses, and falls back to the owner name in city tax records when a building isn’t registered. It also counts how many other HPD-registered buildings use the same owner mailing address and names the manager most often registered there, which usually reveals the operator behind a single-building LLC. It checks the buildings currently shown. City records don’t include phone numbers or email addresses; “Find contact” runs a web search for the agent or owner.</p>
   <p class="note">Foreclosure check: it reads each building’s ACRIS history for a deed granted by a court-appointed referee, which is how a completed foreclosure sale is recorded. It checks the buildings currently shown, so filter first to keep it quick. It can’t see pending cases (lis pendens), UCC or mezzanine foreclosures, deeds in lieu, or sales recorded against a condo’s individual unit lots. “Other referee docs” are non-deed documents signed by a referee.</p>`;
   const body=()=>{const rs=imdRows();$('imdN').textContent=`Showing ${fmt(Math.min(rs.length,400))} of ${fmt(rs.length)} matching buildings${rs.length>400?'. Narrow the filters or export to see all.':''}`;
-    $('imdT').innerHTML=`<thead><tr>${th('addr','Address')}${th('b','Borough')}${th('sig','Status signal')}${th('last','Latest flagged filing')}${th('n','Flagged filings',1)}${th('fc','Foreclosure')}${th('units','HPD legal units',1)}${th('zone','Zoning')}${th('owner','Owner on latest filing')}<th>BBL / BIN</th><th>DOB</th></tr></thead><tbody>`+
-     (rs.length?rs.slice(0,400).map(o=>`<tr><td style="min-width:180px"><a href="#bbl-${o.bbl}" style="font-weight:600">${esc(o.addr||'Lot '+o.lot)} ›</a></td><td>${BORO[o.b]}</td><td><span class="tag ${SIG[o.sig][1]}">${SIG[o.sig][0]}</span>${o.dem?' <span class="sub" style="font-size:11px">demolished</span>':''}</td><td style="white-space:nowrap">${o.last?d(o.last):'—'}${o.type?` <span class="sub" style="font-size:12px">${esc(o.type)}</span>`:''}</td><td class="r">${o.n||''}</td><td>${fcCell(o)}</td><td class="r">${o.units||''}</td><td>${esc(o.zone)}</td><td>${esc(titleCase(o.owner))}</td><td style="white-space:nowrap;font-size:12px">${o.b}-${o.blk}-${o.lot}${o.bin?'<br>'+esc(o.bin):''}</td><td style="white-space:nowrap"><a href="${esc(bisUrl(o))}" target="_blank" rel="noopener">BIS ↗</a></td></tr>`).join(''):'<tr><td colspan="11">No buildings match.</td></tr>')+'</tbody>'};
+    $('imdT').innerHTML=`<thead><tr>${th('addr','Address')}${th('b','Borough')}${th('sig','Status signal')}${th('last','Latest flagged filing')}${th('n','Flagged filings',1)}${th('fc','Foreclosure')}${th('units','HPD legal units',1)}${th('zone','Zoning')}${th('owner','Owner and managing agent')}<th>BBL / BIN</th><th>DOB</th></tr></thead><tbody>`+
+     (rs.length?rs.slice(0,400).map(o=>`<tr><td style="min-width:180px"><a href="#bbl-${o.bbl}" style="font-weight:600">${esc(o.addr||'Lot '+o.lot)} ›</a></td><td>${BORO[o.b]}</td><td><span class="tag ${SIG[o.sig][1]}">${SIG[o.sig][0]}</span>${o.dem?' <span class="sub" style="font-size:11px">demolished</span>':''}</td><td style="white-space:nowrap">${o.last?d(o.last):'—'}${o.type?` <span class="sub" style="font-size:12px">${esc(o.type)}</span>`:''}</td><td class="r">${o.n||''}</td><td>${fcCell(o)}</td><td class="r">${o.units||''}</td><td>${esc(o.zone)}</td><td style="min-width:200px">${ownCell(o)}</td><td style="white-space:nowrap;font-size:12px">${o.b}-${o.blk}-${o.lot}${o.bin?'<br>'+esc(o.bin):''}</td><td style="white-space:nowrap"><a href="${esc(bisUrl(o))}" target="_blank" rel="noopener">BIS ↗</a></td></tr>`).join(''):'<tr><td colspan="11">No buildings match.</td></tr>')+'</tbody>'};
   body();imdBodyFn=body;
 }
 let imdBodyFn=null;
 function imdCsv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const rows=[['Address','Borough','Status signal','HPD Loft Law tag','Latest flagged filing','Latest job type','Latest job status','First flagged filing','Flagged filings','Foreclosure checked','Referee deeds','Latest referee deed','HPD legal class A units','HPD legal stories','Zoning','Owner on latest filing','BBL','BIN','BIS link'],
-   ...imdRows().map(o=>[o.addr,BORO[o.b],SIG[o.sig][0],o.hpd?'Yes':'No',o.last?d(o.last):'',o.type,o.status,o.first?d(o.first):'',o.n,IMDFC[o.bbl]?'Yes':'No',IMDFC[o.bbl]?fcDeeds(o).length:'',fcDeeds(o)[0]?d(fcDeeds(o)[0].dt):'',o.units||'',o.stories||'',o.zone,o.owner,o.bbl,o.bin,bisUrl(o)])];
+  const rows=[['Address','Borough','Status signal','HPD Loft Law tag','Latest flagged filing','Latest job type','Latest job status','First flagged filing','Flagged filings','Foreclosure checked','Referee deeds','Latest referee deed','HPD legal class A units','HPD legal stories','Zoning','Owner on latest filing','Owner looked up','Owner source','Owner (HPD registration)','Head officer','Owner mailing address','Buildings registered at that address','Manager most often registered at that address','Managing agent company','Managing agent contact','Agent mailing address','HPD registration date','Registration lapsed','BBL','BIN','BIS link'],
+   ...imdRows().map(o=>[o.addr,BORO[o.b],SIG[o.sig][0],o.hpd?'Yes':'No',o.last?d(o.last):'',o.type,o.status,o.first?d(o.first):'',o.n,IMDFC[o.bbl]?'Yes':'No',IMDFC[o.bbl]?fcDeeds(o).length:'',fcDeeds(o)[0]?d(fcDeeds(o)[0].dt):'',o.units||'',o.stories||'',o.zone,o.owner,...(r=>[r?'Yes':'No',r?.src||'',r?.corp||'',r?.officer||'',r?.ownAddr||'',r?.port?(r.port+(r.portMore?'+':'')):'',r?.portName||'',r?.agentCo||'',r?.agent||'',r?.agentAddr||'',r?.reg?d(r.reg):'',r?(r.lapsed?'Yes':'No'):''])(IMDOWN[o.bbl]),o.bbl,o.bin,bisUrl(o)])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`Datum Loft Law buildings ${ymd(new Date())}.csv`;document.body.appendChild(a);a.click();a.remove();toast(`${rows.length-1} buildings exported`)}
-document.addEventListener('click',e=>{const t=e.target;if(t.id==='imdCsv'){imdCsv();return}if(t.id==='imdScan'){fcScan();return}
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='imdCsv'){imdCsv();return}if(t.id==='imdScan'){fcScan();return}if(t.id==='imdOwn'){ownScan();return}
   const s=t.closest('.imdS');if(s){const k=s.dataset.k;if(imdF.sort===k)imdF.dir*=-1;else{imdF.sort=k;imdF.dir=['last','n','units','fc'].includes(k)?-1:1}drawImd()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='imdFcOnly'){imdF.fc=t.checked;imdBodyFn&&imdBodyFn()}if(t.id==='imdB'){imdF.boro=t.value;imdBodyFn&&imdBodyFn()}
   if(t.classList.contains('imdG')){t.checked?imdF.sig.add(t.value):imdF.sig.delete(t.value);imdBodyFn&&imdBodyFn()}});

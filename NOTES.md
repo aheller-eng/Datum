@@ -48,6 +48,8 @@ A single HTML file (`site/index.html`, about 420 KB) with inline CSS and JavaScr
 - Expeditor review is rule-based (keyword and date checks on the packet text). An AI review is planned and needs a server function holding an API key.
 - Browser storage keys: `datum-feas` (floor heights and deduction), session key `datum-fz-<bbl>` (per-lot feasibility choices), `datum-my`, `datum-my-owner`, `datum-expeditor`, `datum-aeu`, `datum-pkt`, `datum-use`, `datum-imd-fc`, `nsr-recent`
 
+- Loft buildings tab: `ownScan()` looks up each building's HPD registration (owner entity, head officer, agent, business addresses), falls back to the PLUTO owner name, and counts other registrations at the same owner mailing address to name the likely operator. Cached in `datum-imd-own`. Built for Andiamo outreach to IMD owners.
+
 ## Testing
 All testing so far used Playwright with mocked network responses. Nothing has been run end to end against live city data except what the owner has tried by hand. A live pass over ten or so real buildings is the first thing to do.
 
